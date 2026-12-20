@@ -722,8 +722,6 @@ img { max-width: 100% }
       </div>
       <div class="grp"><h3>Corporate credit</h3>
         <div class="ctl" data-key="mean_k" data-min="5000" data-max="20000" data-step="1"><label>Mean credit, EUR 1,000</label></div>
-        <div class="ctl" data-key="mu_log_k_eur" data-min="13" data-max="16" data-step="0.001"><label>Mean of log credit, log EUR</label></div>
-        <div class="ctl" data-key="rho" data-min="-0.8" data-max="0.9" data-step="0.01"><label>Corr. of log PD and log credit <span class="sym">ρ</span></label></div>
         <div class="implied" id="kstats"></div>
       </div></div>
   </details>
@@ -753,11 +751,21 @@ img { max-width: 100% }
         <div id="het" hidden>
           <table class="het"><thead><tr><th>Rating group</th><th><span class="sym">ζ<sup>k,ω</sup></span></th><th><span class="sym">ε<sup>k,p</sup></span></th></tr></thead>
             <tbody id="hetbody"></tbody></table>
-          <p class="hint" style="margin-top:6px">Defaults: <i>ζ<sup>k,ω</sup></i> with the Table 5 shape scaled to the IV level, <i>ε<sup>k,p</sup></i> = −0.042 for BBB+ to BB−, the only significant Table 5 estimate, and 0 in the other groups. Groups are blended smoothly at PD 0.02%, 0.14% and 2.98%.</p>
+          <p class="hint" style="margin-top:6px">Defaults: <i>ζ<sup>k,ω</sup></i> follows the estimates by rating group, scaled so that the full‑sample estimate equals the baseline −0.349. <i>ε<sup>k,p</sup></i> = −0.042 for BBB+ to BB−, the only group with a statistically significant estimate, and 0 in the other groups. Groups are blended smoothly at PD 0.02%, 0.14% and 2.98%.</p>
         </div>
       </div>
       <div class="grp"><h3>Risk response</h3>
-        <div class="ctl" data-key="eps_p_k" data-min="-1" data-max="2.5" data-step="0.01"><label>Default risk sensitivity to credit <span class="sym">ε<sup>p,k</sup></span></label></div>
+        <div class="segrow"><div class="seg small" role="group" aria-label="Risk response">
+          <button type="button" data-g="0" aria-pressed="false">Uniform</button>
+          <button type="button" data-g="1" aria-pressed="true">By rating group</button>
+        </div><button type="button" class="q" data-help="rhet" aria-label="Explain: risk response by rating group" aria-expanded="false">i</button></div>
+        <div id="runi" class="grp" hidden>
+          <div class="ctl" data-key="eps_p_k" data-min="-1" data-max="2.5" data-step="0.01"><label>Default risk sensitivity to credit <span class="sym">ε<sup>p,k</sup></span></label></div>
+        </div>
+        <div id="rhet">
+          <table class="het"><thead><tr><th>Rating group</th><th>Default risk sensitivity to credit <span class="sym">ε<sup>p,k</sup></span></th></tr></thead>
+            <tbody id="rhetbody"></tbody></table>
+        </div>
       </div>
     </div>
   </details>
@@ -766,7 +774,7 @@ img { max-width: 100% }
     <summary>Welfare assumptions</summary>
     <div class="sec">
       <div class="ctl" data-key="kappa_T" data-min="0.1" data-max="0.6" data-step="0.05"><label>Deadweight cost of bailouts <span class="sym">κ<sub>T</sub></span></label></div>
-      <div class="ctl" data-key="F_z_star" data-min="0.04" data-max="0.12" data-step="0.005"><label>Baseline bailout probability <span class="sym">F(z*)</span></label></div>
+      <div class="ctl" data-key="F_z_star" data-min="0.003" data-max="0.02" data-step="0.0001"><label>Baseline bailout probability <span class="sym">F</span></label></div>
       <div class="ctl" data-key="r" data-min="0" data-max="0.09" data-step="0.0001"><label>Loan rate <span class="sym">r</span></label></div>
       <div class="ctl" data-key="post_liquid" data-min="0.15" data-max="0.30" data-step="0.0005"><label>Fire-sale loss <span class="sym">ι</span></label></div>
     </div>
@@ -788,8 +796,8 @@ img { max-width: 100% }
         <option value="u65">Uniform 65%</option>
         <option value="u95">Uniform 95%</option>
         <option value="u100">Uniform 100%</option>
-        <option value="flat">Best flat (80%)</option>
-        <option value="ig2">Best two ratings (64% / 109%)</option>
+        <option value="flat">Best flat (76%)</option>
+        <option value="ig2">Best two ratings (60% / 104%)</option>
         <option value="lin">Best linear</option>
         <option value="iso">Best isoelastic</option>
         <option value="fb">Optimal schedule</option>
@@ -859,13 +867,13 @@ img { max-width: 100% }
     <summary>Methodology</summary>
     <div>
       <p><b>Approximation.</b> Gateaux derivatives at the IRBA schedule, applied to the full schedule change. First-order welfare is linear in the change, so it scales with the size of the reform.</p>
-      <p><b>Full simulation.</b> The reform is split into <i>N</i> steps, and at each step every loan solves its credit and risk response. Results are extrapolated to <i>N</i> → ∞ from <i>N</i> and <i>N</i>/2 steps.</p>
+      <p><b>Full simulation.</b> The reform is split into <i>N</i> steps, and at each step every loan solves its credit and risk response. The effects on bailout costs are recomputed at every step. Results are extrapolated to <i>N</i> → ∞ from <i>N</i> and <i>N</i>/2 steps.</p>
       <p><b>Fed proposal.</b> Risk weight 65% for investment‑grade corporate loans and 100% for all others, as in the Basel III Endgame proposals of 2023 and March 2026.</p>
       <p><b>Best simple schedules.</b> The flat, two‑rating, linear and isoelastic schedules with the highest welfare at the baseline calibration. Two ratings weights each borrower by its investment‑grade share. Under changed assumptions they keep these parameters.</p>
-      <p><b>Optimal schedule.</b> The risk weight of each loan equals the marginal welfare externality of its credit, <i>b</i>(<i>p</i>), shown in Figure A4.</p>
+      <p><b>Optimal schedule.</b> The risk weights that maximize welfare at the capital requirement <i>Ω</i>. The weight of a loan balances the marginal welfare externality of its credit, <i>b</i>(<i>p</i>), with the social value of bank equity. Both are evaluated at the optimum. Figure A4 shows <i>b</i>(<i>p</i>) at the current weights.</p>
       <p><b>Cost-benefit ratio.</b> The numerator is the firm net income lost, including the equity cost banks pass on through loan rates. The denominator is the expected bailout cost saved, including the deadweight cost of public funds. The ratio builds on the marginal value of public funds of Hendren and Sprung‑Keyser (2020) and Hahn, Hendren, Metcalfe and Sprung‑Keyser (2026, Section V). A small reform starting from the optimal schedule has a ratio of 100%.</p>
-      <p><b>Numerical checks.</b> A reform is marked invalid when its schedule sets negative risk weights, its step equation fails to converge, the denominator of its step update turns zero or negative, or a result is infinite. PD is capped at 100%.</p>
-      <p><b>Baseline calibration.</b> <i>ζ<sup>k,ω</sup></i> = −0.349 (reform-based estimate). Baseline values: <i>F</i>(<i>z</i>*) = 5%, <i>κ<sub>T</sub></i> = 0.3, investment-grade share 57%, loan rate <i>r</i> = 4.68%, depreciation rate <i>ι</i> = 0.1965. Fixed: <i>ζ<sup>k,ω′</sup></i> = 0 (estimated value 0.001). The aggregate shock to loan repayments follows a Student-t distribution with mean 1. Banks earn zero profits under competition. Figures show <i>p</i> up to 10%; grid runs to 20%.</p>
+      <p><b>Numerical checks.</b> A reform is marked invalid when its schedule sets negative risk weights, its step equation fails to converge, the denominator of its step update turns zero or negative, or a result is infinite. All reforms are marked invalid when the failure model has no bank shock that matches the chosen bailout probability or when the inputs imply a negative cost of bank equity. The optimal schedule is marked invalid when its search fails to converge. PD is capped at 100%.</p>
+      <p><b>Baseline calibration.</b> <i>ζ<sup>k,ω</sup></i> = −0.349 (reform-based estimate). Baseline values: bailout probability <i>F</i> = 0.66%, <i>κ<sub>T</sub></i> = 0.3, investment-grade share 57%, loan rate <i>r</i> = 4.68%, fire-sale loss <i>ι</i> = 19.65%, loss given default 43%. Fixed: <i>ζ<sup>k,ω′</sup></i> = 0 (estimated value 0.001), correlation of borrowers within a bank 16.2% (Memmel et al., 2012), firm net income of 0.98 cents per additional euro of credit. A bank fails when the value of its loans, after the defaults of its borrowers and a shock to the whole bank, falls below its deposits. The cost of bank equity is the value at which the capital requirement <i>Ω</i> is optimal under the current IRBA weights. Banks earn zero profits under competition. Figures show <i>p</i> up to 10%; grid runs to 50%.</p>
     </div>
   </details>
   <details class="notes" id="cite">
@@ -894,13 +902,13 @@ img { max-width: 100% }
 </div>
 </div>
 
-<script id="engine-src" type="text/plain">// Port of simulation_GER_2026.m (calibration, schedules, optima) and reform_effects.m to JavaScript.
-// Line references are to simulation_GER_2026.m at change 111 (md5 7207227f).
+<script id="engine-src" type="text/plain">// Port of simulation_GER_2026.m (calibration, schedules), bank_shock.m, household_effects.m, reform_effects.m and optimal_weights.m to JavaScript.
+// Line references are to simulation_GER_2026.m at change 137 (md5 1d029ca9), folder "simulation 2026 Vasicek".
 (function (root) {
 'use strict';
 
 // ---------- numerics ----------
-const SQ2PI = Math.sqrt(2 * Math.PI);
+const SQ2PI = Math.sqrt(2 * Math.PI), REALMIN = 2.2250738585072014e-308;
 const phi = x => Math.exp(-0.5 * x * x) / SQ2PI;
 function normcdf(x) {           // series for |x| <= 3, Laplace continued fraction in the tails
   if (Math.abs(x) <= 3) {
@@ -913,7 +921,28 @@ function normcdf(x) {           // series for |x| <= 3, Laplace continued fracti
   const tail = phi(a) / cf;
   return x < 0 ? tail : 1 - tail;
 }
-function norminv(p) {           // Acklam start, two Newton steps on normcdf
+// Fast normal cdf for the default rates of all loans in all bank states (1.6 million values per evaluation):
+// Taylor series around the nearest node of a table with step 1/64, Phi(x0 + d) = Phi(x0) + phi(x0) * sum_n (-1)^n He_n(x0) d^(n+1)/(n+1)!, n = 0..7.
+const TAB_H = 64, TAB_X = 16, TAB_N = 8;
+let TAB_P = null, TAB_C = null;
+function buildTab() {
+  const m = 2 * TAB_X * TAB_H + 1; TAB_P = new Float64Array(m); TAB_C = new Float64Array(m * TAB_N);
+  for (let i = 0; i < m; i++) {
+    const x0 = -TAB_X + i / TAB_H, f0 = phi(x0); TAB_P[i] = normcdf(x0);
+    let hm1 = 0, h = 1, fact = 1;
+    for (let n = 0; n < TAB_N; n++) { fact *= (n + 1); TAB_C[i * TAB_N + n] = f0 * (n % 2 ? -1 : 1) * h / fact; const hn = x0 * h - n * hm1; hm1 = h; h = hn; }
+  }
+}
+buildTab();
+function Phi(x) {
+  if (!(x > -TAB_X)) return x === x ? normcdf(x) : NaN;
+  if (x >= TAB_X) return 1;
+  const i = Math.round((x + TAB_X) * TAB_H), d = x - (-TAB_X + i / TAB_H), b = i * TAB_N, C = TAB_C;
+  return TAB_P[i] + d * (C[b] + d * (C[b+1] + d * (C[b+2] + d * (C[b+3] + d * (C[b+4] + d * (C[b+5] + d * (C[b+6] + d * C[b+7])))))));
+}
+function norminv(p) {           // Acklam start, Newton steps on the normal cdf
+  if (!(p > 0)) return p === 0 ? -Infinity : NaN;
+  if (!(p < 1)) return p === 1 ? Infinity : NaN;
   const a = [-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02, 1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239e+00];
   const b = [-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02, 6.680131188771972e+01, -1.328068155288572e+01];
   const c = [-7.784894002430293e-03, -3.223964580411365e-01, -2.400758277161838e+00, -2.549732539343734e+00, 4.374664141464968e+00, 2.938163982698783e+00];
@@ -922,59 +951,14 @@ function norminv(p) {           // Acklam start, two Newton steps on normcdf
   if (p < 0.02425) { const q = Math.sqrt(-2 * Math.log(p)); x = (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1); }
   else if (p > 1 - 0.02425) { const q = Math.sqrt(-2 * Math.log(1 - p)); x = -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1); }
   else { const q = p - 0.5, r = q * q; x = (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q / (((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1); }
-  for (let i = 0; i < 2; i++) x -= (normcdf(x) - p) / phi(x);
+  for (let i = 0; i < 2; i++) { const f = phi(x); if (!(f > 0)) break; x -= ((x > -TAB_X && x < TAB_X ? Phi(x) : normcdf(x)) - p) / f; }
   return x;
-}
-// Student-t aggregate shock, change 118 (shock_t.m): v = 1 + sig*T, T ~ t(nu); nu = Infinity is the normal
-const LANCZOS = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
-function lgamma(x) {
-  if (x < 0.5) return Math.log(Math.PI / Math.abs(Math.sin(Math.PI * x))) - lgamma(1 - x);
-  x -= 1; let a = LANCZOS[0]; const t = x + 7.5;
-  for (let i = 1; i < 9; i++) a += LANCZOS[i] / (x + i);
-  return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
-}
-function betacf(a, b, x) {      // continued fraction for the incomplete beta (modified Lentz)
-  const TINY = 1e-300; let c = 1, d = 1 - (a + b) * x / (a + 1); if (Math.abs(d) < TINY) d = TINY; d = 1 / d; let h = d;
-  for (let m = 1; m <= 500; m++) {
-    const m2 = 2 * m; let aa = m * (b - m) * x / ((a + m2 - 1) * (a + m2));
-    d = 1 + aa * d; if (Math.abs(d) < TINY) d = TINY; c = 1 + aa / c; if (Math.abs(c) < TINY) c = TINY; d = 1 / d; h *= d * c;
-    aa = -(a + m) * (a + b + m) * x / ((a + m2) * (a + m2 + 1));
-    d = 1 + aa * d; if (Math.abs(d) < TINY) d = TINY; c = 1 + aa / c; if (Math.abs(c) < TINY) c = TINY; d = 1 / d; const del = d * c; h *= del;
-    if (Math.abs(del - 1) < 1e-16) break;
-  }
-  return h;
-}
-function ibeta(a, b, x) {
-  if (x <= 0) return 0; if (x >= 1) return 1;
-  const bt = Math.exp(lgamma(a + b) - lgamma(a) - lgamma(b) + a * Math.log(x) + b * Math.log(1 - x));
-  return x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a : 1 - bt * betacf(b, a, 1 - x) / b;
-}
-const tpdf = (t, nu) => Math.exp(lgamma((nu + 1) / 2) - lgamma(nu / 2) - 0.5 * Math.log(nu * Math.PI) - (nu + 1) / 2 * Math.log(1 + t * t / nu));
-function tcdf(t, nu) { const ib = 0.5 * ibeta(nu / 2, 0.5, nu / (nu + t * t)); return t < 0 ? ib : 1 - ib; }
-function tinv(q, nu) { let lo = -1e4, hi = 1e4; for (let i = 0; i < 200; i++) { const m = 0.5 * (lo + hi); if (tcdf(m, nu) < q) lo = m; else hi = m; } return 0.5 * (lo + hi); }
-function shock(z, nu, sig) {    // F = P(v <= z), Ec = E(v | v <= z)
-  const t = (z - 1) / sig;
-  if (!isFinite(nu)) { const Fz = normcdf(t); return { F: Fz, Ec: 1 - sig * phi(t) / Fz }; }
-  const Fz = tcdf(t, nu); return { F: Fz, Ec: 1 - sig * (nu + t * t) / (nu - 1) * tpdf(t, nu) / Fz };
-}
-function fitShock(zs, Fs, Es) { // nu, sig with F(z*) = Fs and E(v | v <= z*) = Es; normal (nu Infinity) if no t matches
-  const cm = nu => { const t = tinv(Fs, nu); return shock(zs, nu, (zs - 1) / t).Ec; };
-  if (!(cm(1e4) > Es)) return { nu: Infinity, sig: (1 - zs) / (-norminv(Fs)) };
-  let lo = Math.log(1.05), hi = Math.log(1e4);
-  for (let i = 0; i < 100; i++) { const m = 0.5 * (lo + hi); if (cm(Math.exp(m)) < Es) lo = m; else hi = m; }
-  const nu = Math.exp(0.5 * (lo + hi)); return { nu, sig: (zs - 1) / tinv(Fs, nu) };
 }
 const F = n => new Float64Array(n);
 function logspace(a, b, n) { const o = F(n); for (let i = 0; i < n; i++) o[i] = Math.pow(10, i === n - 1 ? b : a + i * ((b - a) / (n - 1))); return o; }
 function trapz(x, y) { let s = 0; for (let i = 1; i < x.length; i++) s += (x[i] - x[i-1]) * (y[i] + y[i-1]) / 2; return s; }
 function cumtrapz(x, y) { const o = F(x.length); for (let i = 1; i < x.length; i++) o[i] = o[i-1] + (x[i] - x[i-1]) * (y[i] + y[i-1]) / 2; return o; }
-function gradient(f, x) {      // MATLAB gradient with a coordinate vector
-  const n = f.length, o = F(n);
-  o[0] = (f[1] - f[0]) / (x[1] - x[0]); o[n-1] = (f[n-1] - f[n-2]) / (x[n-1] - x[n-2]);
-  for (let i = 1; i < n - 1; i++) o[i] = (f[i+1] - f[i-1]) / (x[i+1] - x[i-1]);
-  return o;
-}
-function slope(x, p) {         // reform_effects.m line 6
+function slope(x, p) {         // reform_effects.m line 7: forward differences, the last one repeated
   const n = x.length, o = F(n);
   for (let i = 0; i < n - 1; i++) o[i] = (x[i+1] - x[i]) / (p[i+1] - p[i]);
   o[n-1] = (x[n-1] - x[n-2]) / (p[n-1] - p[n-2]);
@@ -988,7 +972,7 @@ function locator(g) {
   return function (q, J, T) {
     for (let i = 0; i < q.length; i++) {
       let j = Math.floor((q[i] - g0) / dl);
-      if (j < 0) j = 0; else if (j > n - 2) j = n - 2;
+      if (!(j > 0)) j = 0; else if (j > n - 2) j = n - 2;
       while (j > 0 && q[i] < g[j]) j--;
       while (j < n - 2 && q[i] >= g[j+1]) j++;
       J[i] = j; T[i] = (q[i] - g[j]) / (g[j+1] - g[j]);
@@ -1020,67 +1004,178 @@ function omegaIRBA(p, LGD, M) {
 }
 
 // ---------- defaults (script lines in comments) ----------
-const N_GRID = 10000, P_MIN = 0.00002, P_MAX = 0.20;   // change 117: registry 99th percentile of PD
+const N_GRID = 10000, P_MIN = 0.00002, P_MAX = 0.50;   // lines 10-12 (change 128)
 const P_GRID_N = inp => (inp && inp.n_grid) || N_GRID;   // grid size; only changed for numerical checks
 const zq = [0.01, 0.25, 0.50, 0.75, 0.99].map(norminv), qlp = [-9.210, -6.725, -5.547, -4.382, -1.609];
+const ZETA_P_K = [0.019, 0.011, 0.023, -0.024];          // Table 4 categories 1 to 4, line 321
+const EPS_P_K_UNIFORM = 0.019 / 0.01379;                 // Table 4 column (1) over the sample mean PD, line 354
 const DEFAULTS = {
-  mu_log_p: -5.519,                                                     // line 28
-  sigma_log_p: sumw(zq, qlp) / sumw(zq, zq),                            // line 27
-  mean_k: 9728, mu_log_k: 14.767 - Math.log(1000), rho: -0.3,          // lines 117, 123, 173
-  LGD: 0.45, M: 5, Omega: 0.08,                                         // lines 326-330
-  eps_p_k: null,                                                        // null: 0.019 / mean p (line 399)
-  eps_k_p: -0.089, zeta_k_omega: [-0.349, -0.349, -0.349, -0.349],     // lines 401, 405
+  mu_log_p: -5.519,                                                     // line 20
+  sigma_log_p: sumw(zq, qlp) / sumw(zq, zq),                            // line 19
+  mean_k: 9728,                                                         // line 78
+  LGD: 0.43, M: 5, Omega: 0.08,                                         // lines 289-291 (change 138)
+  eps_p_k: null,                                                        // null: by rating group from Table 4 (lines 324, 360); a number: one value; four numbers: one per rating group
+  eps_k_p: -0.089, zeta_k_omega: [-0.349, -0.349, -0.349, -0.349],     // lines 370, 377
   S_IG: 0.57,
-  F_z_star: 0.05, z_star: 0.9038044, E_z_z_star: 0.8454247, kappa_T: 0.3, beta_E: 1,
-  r: 0.0468, post_liquid: 0.1965, alpha_H: 1
+  F_z_star: 0.0066, rho_V: 0.162, kappa_T: 0.3, beta_E: 1,              // lines 969, 1003, 979, 981
+  r: 0.0468, post_liquid: 0.1965, alpha_H: 1,                           // lines 983, 987, 1021
+  dPi_E_dk: 0.00984                                                     // line 1017
 };
-const SIMPLE = { flat: 0.7992, lin: [0.6936, 9.4952], iso: [1.6190, 0.1226], ig2: [0.6365, 1.0916] };   // best simple schedules under the reference calibration (calibrated b), search_best_simple_GER.m at 50 steps, change 117 (welfare unchanged by 119), 2026-11-17
-const TABLE5_ZETA = [-0.878, -1.381, -0.682, -0.231].map(v => v * (-0.349 / -0.709));   // S_heterog, line 1104
-const P_HET = [0.0002, 0.0014, 0.0298], STEEP = 5;
+// best simple schedules under the baseline calibration: highest large-reform welfare from IRBA, searched with this engine (checks/search_simple.js)
+const SIMPLE = { flat: 0.7638, lin: [0.6955, 5.0823], iso: [1.4582, 0.1116], ig2: [0.5959, 1.0430] };   // change 140, 2026-12-20
+const TABLE5_ZETA = [-0.878, -1.381, -0.682, -0.231].map(v => v * (-0.349 / -0.709));   // S_heterog, line 1154
+const P_HET = [0.0002, 0.0014, 0.0298], STEEP = 2;   // change 140
 const HW_W = [.01, ...Array(3).fill(.04/3), ...Array(3).fill(.20/3), ...Array(3).fill(.33/3), ...Array(3).fill(.25/3), ...Array(3).fill(.15/3), ...Array(4).fill(.02/4)];
 const SA_BUCKET = [1,1,1,1,2,2,2,3,3,3,3,3,3,4,4,4,4,4,4,4], SA_RW = [0.20, 0.50, 1.00, 1.50];
+
+// ---------- bank failure with a bank-level shock (bank_shock.m, 'mult') ----------
+// Each bank draws a state z ~ N(0,1). Loans with PD p default at the rate q(p,z) = Phi((Phi^-1(p) - sqrt(rho) z)/sqrt(1-rho)).
+// Value of the loan book Pi_B(z) = sum of [(1+r)(1-q) + rec q] k; bank value u Pi_B(z), log u ~ N(-sd^2/2, sd^2). The bank fails when its value is below deposits L - E.
+function zGrid() {   // -8:0.1:8 as MATLAB's colon builds it (from both ends) and its probabilities
+  const n = 161, z = F(n), w = F(n); let s = 0;
+  for (let j = 0; j < n; j++) { z[j] = j <= 80 ? -8 + j * 0.1 : 8 - (160 - j) * 0.1; w[j] = phi(z[j]); s += w[j]; }
+  for (let j = 0; j < n; j++) w[j] /= s;
+  return { z, w };
+}
+let WS = null;   // work arrays for the default rates of all loans in all states
+function work(n, nz) { if (!WS || WS.n !== n || WS.nz !== nz) WS = { n, nz, Q: F(n * nz), DQ: F(n * nz), a: F(n), col: F(nz), us: F(nz), Fu: F(nz), g: F(nz), Mu: F(nz) }; return WS; }
+// default rates Q (and their derivative in p, DQ) of loans with PDs p in every state; with m, also the credit-weighted column sums.
+// q(p, z_j) = Phi(alpha - zs_j), alpha = Phi^-1(p)/sqrt(1-rho), zs_j = sqrt(rho) z_j/sqrt(1-rho). The states are equally spaced, so a table of Phi with a
+// quarter of the spacing of zs holds a node within an eighth of that spacing of every argument: Phi(x0 + d) = Phi(x0) + d g(d), phi(x0 + d) = g(d) + d g'(d),
+// g(d) = sum_n C_n d^n, C_n = phi(x0) (-1)^n He_n(x0)/(n+1)!, n = 0..5 (errors below 1e-15 in Phi and 1e-11 relative in phi).
+// Arguments beyond the table (PDs pushed to the bounds) use the direct formulas.
+const QT_SUB = 4, QT_X = 16;
+let QT = null;
+function qTable(hz) {
+  const h = hz / QT_SUB; if (QT && QT.h === h) return QT;
+  const M = Math.ceil(QT_X / h), m = 2 * M + 1, TT = F(m * 7);   // per node: Phi(x0), C_0..C_5
+  for (let i = 0; i < m; i++) {
+    const x0 = (i - M) * h, f0 = phi(x0); TT[i * 7] = normcdf(x0);
+    let hm1 = 0, hh = 1, fact = 1;
+    for (let n = 0; n < 6; n++) { fact *= (n + 1); TT[i * 7 + 1 + n] = f0 * (n % 2 ? -1 : 1) * hh / fact; const hn = x0 * hh - n * hm1; hm1 = hh; hh = hn; }
+  }
+  return (QT = { h, M, TT });
+}
+function fillQ(S, p, m, withDQ, W) {
+  const n = p.length, nz = W.nz, z = S.z_grid, sr = Math.sqrt(S.rho_V), s1 = Math.sqrt(1 - S.rho_V), Q = W.Q, DQ = W.DQ, col = W.col;
+  const zs = F(nz); for (let j = 0; j < nz; j++) zs[j] = sr * z[j] / s1;
+  const TB = qTable((zs[nz - 1] - zs[0]) / (nz - 1)), h = TB.h, M = TB.M, top = 2 * M, TT = TB.TT, z0 = zs[0];
+  if (m) col.fill(0);
+  for (let i = 0; i < n; i++) {
+    const a = norminv(p[i]), a1 = a / s1, o = i * nz, fa = s1 * phi(a), mi = m ? m[i] : 0, m0 = Math.round((a1 - z0) / h) + M;
+    if (m0 <= top && m0 - QT_SUB * (nz - 1) >= 0) {   // every argument of this loan lies on the table
+      if (withDQ && fa > 0) for (let j = 0; j < nz; j++) {
+        const x = a1 - zs[j], t = m0 - QT_SUB * j, d = x - (t - M) * h, b = t * 7;
+        let g = TT[b + 6], gp = g; g = g * d + TT[b + 5]; gp = gp * d + g; g = g * d + TT[b + 4]; gp = gp * d + g; g = g * d + TT[b + 3]; gp = gp * d + g; g = g * d + TT[b + 2]; gp = gp * d + g; g = g * d + TT[b + 1];
+        const q = TT[b] + d * g; Q[o + j] = q; col[j] += mi * q; DQ[o + j] = (g + d * gp) / fa;
+      } else for (let j = 0; j < nz; j++) {
+        const x = a1 - zs[j], t = m0 - QT_SUB * j, d = x - (t - M) * h, b = t * 7;
+        let g = TT[b + 6]; g = g * d + TT[b + 5]; g = g * d + TT[b + 4]; g = g * d + TT[b + 3]; g = g * d + TT[b + 2]; g = g * d + TT[b + 1];
+        const q = TT[b] + d * g; Q[o + j] = q; col[j] += mi * q;
+        if (withDQ) DQ[o + j] = Math.exp((a * a - x * x) / 2) / s1;
+      }
+    } else for (let j = 0; j < nz; j++) {
+      const x = a1 - zs[j], q = normcdf(x); Q[o + j] = q; col[j] += mi * q;
+      if (withDQ) DQ[o + j] = fa > 0 ? phi(x) / fa : Math.exp((a * a - x * x) / 2) / s1;
+    }
+  }
+}
+// S: pmf, z_grid, w_grid, rho_V, r, rec, post_liquid, sd_u. k, p: loans; E: equity; px, epsx: PDs and risk elasticities at which one more euro of credit is valued.
+// full = false: only the share of failing banks P.
+function bankShock(S, k, p, E, px, epsx, full) {
+  const n = p.length, nz = S.z_grid.length, W = work(n, nz), wz = S.w_grid, r = S.r, rec = S.rec, iota = S.post_liquid, sd = S.sd_u;
+  const m = F(n); let L = 0; for (let i = 0; i < n; i++) { m[i] = S.pmf[i] * k[i]; L += m[i]; }
+  const same = px === p;
+  fillQ(S, p, m, full && same, W);
+  let P = 0, A = 0, C1 = 0, C2 = 0;
+  for (let j = 0; j < nz; j++) {
+    const PiB = (1 + r) * L - (1 + r - rec) * W.col[j], us = (L - E) / PiB, t = (Math.log(us) + sd * sd / 2) / sd;
+    W.us[j] = us; W.Fu[j] = normcdf(t); W.g[j] = phi(t) / (sd * us) / PiB; W.Mu[j] = normcdf((Math.log(us) - sd * sd / 2) / sd);
+    P += wz[j] * W.Fu[j]; A += wz[j] * W.g[j]; C1 += wz[j] * W.g[j] * W.us[j]; C2 += wz[j] * W.Mu[j];
+  }
+  if (!full) return { P };
+  if (!same) fillQ(S, px, null, true, W);
+  const nx = px.length, q_fail = F(nx), loss = F(nx), mu_xi = F(nx), c1 = F(nz), c2 = F(nz), c3 = F(nz), Q = W.Q, DQ = W.DQ;
+  for (let j = 0; j < nz; j++) { c1[j] = wz[j] * W.g[j] * W.us[j]; c2[j] = wz[j] * W.Mu[j]; c3[j] = wz[j] * W.Fu[j]; }
+  for (let i = 0; i < nx; i++) {
+    const o = i * nz, ep = epsx[i] * px[i]; let s1 = 0, s2 = 0, s3 = 0;
+    for (let j = 0; j < nz; j++) { const d = Q[o + j] + ep * DQ[o + j]; s1 += d * c1[j]; s2 += d * c2[j]; s3 += Q[o + j] * c3[j]; }
+    q_fail[i] = s3 / P;
+    loss[i] = (A - ((1 + r) * C1 - (1 + r - rec) * s1)) / A;                       // sum of (1 - v us) wz g / A, v = (1+r) - (1+r-rec)(q + eps p dq/dp)
+    mu_xi[i] = (1 + iota) * P - ((1 + r) * C2 - (1 + r - rec) * s2) + iota * L * A * loss[i];
+  }
+  return { P, A, dVH: P + iota * L * A, mu_xi, loss, q_fail };
+}
+// externalities of equity (chi_H) and of credit to a borrower with PD px (xi_H) on households at loans k, p and equity E (household_effects.m)
+function householdEffects(S, k, p, E, px, epsx) {
+  const B = bankShock(S, k, p, E, px, epsx, true), g = S.beta_H * (1 + S.kappa_T) / S.mu, xi = F(px.length);
+  for (let i = 0; i < px.length; i++) xi[i] = g * B.mu_xi[i];
+  return { chi_H: -g * B.dVH, xi_H: xi, P: B.P };
+}
 
 // ---------- calibration: inputs -> economy ----------
 // fTab = {x: [...], f: [[20 values per x], ...]} exported from MATLAB (dashboard_reference.json x_tab, f_tab)
 function calibrate(inp, fTab) {
   const P = Object.assign({}, DEFAULTS, inp), n = P_GRID_N(inp);
-  const p = logspace(Math.log10(P_MIN), Math.log10((inp && inp.p_max) || P_MAX), n), lp = p.map(Math.log);   // p_max: script line 31; input only for sensitivity checks
-  // PD distribution, lines 29-48
+  const p = logspace(Math.log10(P_MIN), Math.log10((inp && inp.p_max) || P_MAX), n), lp = p.map(Math.log);
+  // PD distribution, lines 14-68
   const pdf = p.map(v => lognpdf(v, P.mu_log_p, P.sigma_log_p)), np = trapz(p, pdf); for (let i = 0; i < n; i++) pdf[i] /= np;
   const cdf = cumtrapz(p, pdf), pmf = F(n); let sc = 0;
   for (let i = 0; i < n; i++) { pmf[i] = cdf[i] - (i ? cdf[i-1] : 0); sc += pmf[i]; } for (let i = 0; i < n; i++) pmf[i] /= sc;
-  // credit, lines 113-176
-  const kg = logspace(Math.log10(1000), Math.log10(400000), n);
-  const sigma_log_k = Math.sqrt(2 * (Math.log(P.mean_k) - P.mu_log_k));
-  const pdfk = kg.map(v => lognpdf(v, P.mu_log_k, sigma_log_k)), nk = trapz(kg, pdfk); for (let i = 0; i < n; i++) pdfk[i] /= nk;
-  const k = F(n), rs = P.rho * sigma_log_k;
-  for (let i = 0; i < n; i++) k[i] = P.mean_k * Math.exp(rs * (lp[i] - P.mu_log_p) / P.sigma_log_p - rs * rs / 2);
+  // average credit at each PD, lines 134-136 (change 121): Poisson profile in X = log(PD / 0.39%), flat above its turning point
+  const k = F(n), XTOP = 0.225893 / (2 * 0.0495269); let ks = 0;
+  for (let i = 0; i < n; i++) { const X = Math.min(Math.log(p[i] / 0.0039), XTOP); k[i] = Math.exp(-0.225893 * X + 0.0495269 * X * X); ks += pmf[i] * k[i]; }
+  for (let i = 0; i < n; i++) k[i] *= P.mean_k / ks;
   const meanp = sumw(pmf, p);
-  const epk = P.eps_p_k === null ? 0.019 / 0.01379 : P.eps_p_k;   // change 117: Table 4 column (1) divided by the sample mean PD, script lines 31 and 394
-  // regulation
-  const omega = omegaIRBA(p, P.LGD, P.M);
-  // elasticities by risk group, lines 368-375
-  const zkw = F(n), ekp = F(n), epkv = F(n).fill(epk);
-  const ekpG = Array.isArray(P.eps_k_p) ? P.eps_k_p : [P.eps_k_p, P.eps_k_p, P.eps_k_p, P.eps_k_p];   // number or one value per rating group
+  // regulation, lines 289-294
+  const omega = omegaIRBA(p, P.LGD, P.M), wp = slope(omega, p);
+  // elasticities by risk group, lines 319-377
+  let m4 = 0, s4 = 0; for (let i = 0; i < n; i++) if (p[i] >= P_HET[2]) { m4 += pmf[i] * p[i]; s4 += pmf[i]; }
+  const epsAuto = [ZETA_P_K[0] / meanp, ZETA_P_K[1] / meanp, ZETA_P_K[2] / meanp, ZETA_P_K[3] / (m4 / s4)];   // line 324 (change 135)
+  const epsG = P.eps_p_k === null || P.eps_p_k === undefined ? epsAuto : Array.isArray(P.eps_p_k) ? P.eps_p_k : null;
+  const zkw = F(n), ekp = F(n), epk = F(n);
+  const ekpG = Array.isArray(P.eps_k_p) ? P.eps_k_p : [P.eps_k_p, P.eps_k_p, P.eps_k_p, P.eps_k_p];
   for (let i = 0; i < n; i++) {
     const w = P_HET.map(c => 1 / (1 + Math.exp(STEEP * (lp[i] - Math.log(c)))));
     const ints = [w[0], w[1] - w[0], w[2] - w[1], 1 - w[2]];
     zkw[i] = ints.reduce((s, v, g) => s + v * P.zeta_k_omega[g], 0);
     ekp[i] = Array.isArray(P.eps_k_p) ? ints.reduce((s, v, g) => s + v * ekpG[g], 0) : P.eps_k_p;
+    epk[i] = epsG ? epsG[0] * ints[0] + epsG[1] * ints[1] + epsG[2] * ints[2] + epsG[3] * ints[3] : P.eps_p_k;
   }
-  const kmean = trapz(kg, kg.map((v, i) => v * pdfk[i])), ksd = Math.sqrt(trapz(kg, kg.map((v, i) => v * v * pdfk[i])) - kmean * kmean);   // script lines 130-131
-  // welfare parameters, lines 1006-1097
-  const mu = (1 + P.kappa_T) * P.F_z_star * P.Omega, chi_H = -(1 + P.kappa_T) * P.F_z_star / mu, rec = 1 - P.LGD;
-  const dPiE = 55.494 * trapz(kg, pdfk.map((v, i) => v / kg[i]));
-  const xi_H = F(n), xi_E = F(n).fill(-P.beta_E * dPiE / mu), del = F(n), b = F(n);
+  const E0 = P.Omega * sumw(pmf, k.map((v, i) => v * omega[i])), L0 = sumw(pmf, k);   // lines 508-509
+  // bank failure, lines 968-1015
+  const z_star = norminv(P.F_z_star), rec = 1 - P.LGD, G = zGrid();
+  const S = { p, lp, pmf, k, Omega: P.Omega, z_k_w: zkw, z_k_wp: 0, eps_kp: ekp, eps_pk: epk, r: P.r, z_star, rho_V: P.rho_V,
+              rec, post_liquid: P.post_liquid, beta_H: 1, kappa_T: P.kappa_T, z_grid: G.z, w_grid: G.w, sd_u: NaN, update: true };
+  // size of the bank shock: the share of failing banks equals F_z_star (line 1007)
+  const W = work(n, G.z.length), m = F(n); for (let i = 0; i < n; i++) m[i] = pmf[i] * k[i];
+  fillQ(S, p, m, false, W);
+  const lus = F(G.z.length); for (let j = 0; j < lus.length; j++) lus[j] = Math.log((L0 - E0) / ((1 + P.r) * L0 - (1 + P.r - rec) * W.col[j]));
+  const Pof = sd => { let s = 0; for (let j = 0; j < lus.length; j++) s += G.w[j] * normcdf((lus[j] + sd * sd / 2) / sd); return s; };
+  let lo = 1e-3, hi = 0.5, sd_ok = Pof(lo) < P.F_z_star && Pof(hi) > P.F_z_star;
+  if (sd_ok) for (let it = 0; it < 200 && hi - lo > 1e-17; it++) { const mid = 0.5 * (lo + hi); if (Pof(mid) < P.F_z_star) lo = mid; else hi = mid; }
+  S.sd_u = sd_ok ? 0.5 * (lo + hi) : NaN;
+  const B = bankShock(S, k, p, E0, p, epk, true);   // line 1009
+  const dF_dE = B.A, T_star = P.post_liquid * L0;   // a bank on the failure threshold is worth its deposits, so its bailout costs the fire-sale loss
+  const del = B.loss.map(v => 1 - v), Pi_z = phi(z_star) / dF_dE;   // lines 1012, 1014
+  // cost of equity: mu makes Omega optimal at the current weights, lines 1023-1028 (change 125)
+  const gH = 1 * (1 + P.kappa_T), dVH_dE = gH * (P.F_z_star + T_star * dF_dE);
+  let num = 0, den = 0, numS = 0; const mu_xi = F(n);
   for (let i = 0; i < n; i++) {
-    const s = (1 - (1 + epk) * p[i]), t = rec * (1 + epk) * p[i] - P.post_liquid;
-    xi_H[i] = (1 + P.kappa_T) * P.F_z_star * (1 - (P.E_z_z_star * (1 + P.r) * s + t)) / mu;
-    del[i] = P.z_star * (1 + P.r) * s + t;
-    b[i] = xi_E[i] + P.alpha_H * xi_H[i];
+    mu_xi[i] = gH * B.mu_xi[i];                                                     // mu*xi_H: F (1 - dPi_B_dk) + T_star dF_dE (1 - del) equals mu_xi of bank_shock.m
+    const mu_b = P.alpha_H * mu_xi[i] - P.beta_E * P.dPi_E_dk;
+    const zbar = Math.abs(zkw[i]) / (1 - ekp[i] * epk[i] + Math.abs(zkw[i]) * wp[i] * p[i] * epk[i]);
+    const w_own = omega[i] + wp[i] * p[i] * epk[i];
+    num += zbar * (P.Omega * P.alpha_H * dVH_dE * w_own - mu_b) * omega[i] * k[i] * pmf[i]; den += omega[i] * k[i] * pmf[i];
+    numS += zbar * (w_own - omega[i]) * omega[i] * k[i] * pmf[i];   // the borrower's cost of the change of its own weight with its PD comes on top of b (change 139)
   }
+  const mu = (P.Omega * P.alpha_H * dVH_dE - num / den) / (1 - numS / den), chi_H = -dVH_dE / mu;
+  const xi_H = mu_xi.map(v => v / mu), xi_E_gross = -P.beta_E * P.dPi_E_dk / mu;
+  const xi_E = F(n), b = F(n);
+  for (let i = 0; i < n; i++) { xi_E[i] = xi_E_gross; b[i] = xi_E_gross + P.alpha_H * xi_H[i]; }   // xi_E: the firm's gain at a fixed loan rate; reformEffects adds the cost of the own weight change at each step (change 139)   // lines 1057, 1061, 1411
   const asum = 2 + P.alpha_H, alpha = [1 / asum, 1 / asum, P.alpha_H / asum];
-  // Fed and SA schedules, lines 864-903
+  Object.assign(S, { del, Pi_z, mu, chi_H, xi_E, xi_H, alpha });
+  // Fed and SA schedules, lines 780-900
   let jm = 0, cs = 0; for (; jm < n; jm++) { cs += pmf[jm]; if (cs >= 0.5) break; }
   const pmed = p[jm], x = p.map(v => Math.log10(v / pmed));
   const loc = locator(Float64Array.from(fTab.x)), J = new Int32Array(n), T = F(n); loc(x, J, T);
@@ -1104,61 +1199,61 @@ function calibrate(inp, fTab) {
     const mx = Math.max(...eta), e = eta.map(v => Math.exp(v - mx)), se = e.reduce((s, v) => s + v, 0);
     wSA[i] = e.reduce((s, v, g) => s + v / se * SA_RW[g], 0);
   }
-  // optima, lines 1365-1381
-  const wFB = Float64Array.from(b);
-  const S = { p, lp, pmf, k, Omega: P.Omega, z_k_w: zkw, z_k_wp: 0, eps_kp: ekp, eps_pk: epkv, del, r: P.r, z_star: P.z_star,
-              rec, post_liquid: P.post_liquid, mu, chi_H, xi_E, xi_H, alpha };
-  {   // change 118: Student-t shock fitted to F(z*) and E(v | v <= z*); xi_H = gH F (1 - (E sH + tH)) with F, E at the current threshold along the path
-    const fit = fitShock(P.z_star, P.F_z_star, P.E_z_z_star);
-    Object.assign(S, { nu_z: fit.nu, sig_z: fit.sig, dynF: false,   // change 119: externalities fixed along the path; isFinite(fit.nu) updates them (change 118)
-      F0: P.F_z_star, E0: P.E_z_z_star, gH: (1 + P.kappa_T) / mu,
-      sH: p.map(v => (1 + P.r) * (1 - (1 + epk) * v)), tH: p.map(v => rec * (1 + epk) * v - P.post_liquid) });
-  }
   const one = F(n).fill(1);
-  let denom_min = Infinity; for (let i = 0; i < n; i++) denom_min = Math.min(denom_min, 1 - ekp[i] * epk);   // credit-response divisor 1 - eps_kp eps_pk
-  return { P, S, denom_min, eps_p_k: epk, pmed, share, sigma_log_k, meanp, pdfk, kg, kmean, ksd,
-           schedules: { irba: omega, fed: wFed, sa: wSA, fb: wFB, u65: one.map(() => 0.65), u95: one.map(() => 0.95), u100: one,
-             // best simple schedules (functional forms as in script lines 1672-1675), maximizing welfare with the calibrated b at the reference calibration
+  let denom_min = Infinity; for (let i = 0; i < n; i++) denom_min = Math.min(denom_min, 1 - ekp[i] * epk[i]);   // credit-response divisor 1 - eps_kp eps_pk
+  return { P, S, denom_min, sd_ok, eps_p_k_groups: epsAuto, eps_p_k_uniform: EPS_P_K_UNIFORM, pmed, share, meanp, b, omegaprime: wp, dF_dE, dVH_dE, q_fail: B.q_fail,
+           schedules: { irba: omega, fed: wFed, sa: wSA, u65: one.map(() => 0.65), u95: one.map(() => 0.95), u100: one,
+             // best simple schedules: fixed parameters from the baseline calibration
              flat: one.map(() => SIMPLE.flat), lin: p.map(v => SIMPLE.lin[0] + SIMPLE.lin[1] * v), iso: p.map(v => SIMPLE.iso[0] * Math.pow(v, SIMPLE.iso[1])), ig2: share.map(s => s * SIMPLE.ig2[0] + (1 - s) * SIMPLE.ig2[1]) },
-           E0: P.Omega * sumw(pmf, k.map((v, i) => v * omega[i])), L0: sumw(pmf, k) };
+           E0, L0 };
 }
 
 // ---------- reform_effects.m ----------
-function reformEffects(mode, S, w0, w1end, N, kStart, pStart) {   // kStart, pStart: starting allocation (default IRBA: S.k, grid p), as k_start, p_start in reform_effects.m
-  const n = S.p.length, p0 = S.p, lp = S.lp, pmf = S.pmf;
+// Effects of moving from schedule w0 to w1end. 'firstorder': derivatives at w0. 'largereform': N steps, each loan solves the step equation.
+// With S.update the externalities on households are recomputed from the failure model at the start and the end of every step.
+function reformEffects(mode, S, w0, w1end, N, kStart, pStart) {   // kStart, pStart: starting allocation (default: S.k and the grid)
+  const n = S.p.length, p0 = S.p, lp = S.lp, pmf = S.pmf, fo = mode === 'firstorder';
   const wh = F(n); for (let i = 0; i < n; i++) wh[i] = w1end[i] - w0[i];
   const wph = slope(wh, p0), wp0 = slope(w0, p0);
-  const steps = mode === 'firstorder' ? 1 : N;
+  const steps = fo ? 1 : N;
   const loc = locator(lp), J = new Int32Array(n), T = F(n), Jq = new Int32Array(n), Tq = F(n);
-  // Outside the grid the schedule is extrapolated linearly in log p, so its slope in p is (d omega / d log p at the end segment) / p.
-  // reform_effects.m extrapolates the slope array as a constant in p instead; that mismatch made large-reform welfare route dependent.
+  // Outside the grid the schedule is extrapolated linearly in log p, so its slope in p is (d omega / d log p at the end segment) / p (reform_effects.m lines 15-16).
   const lpLo = lp[0], lpHi = lp[n - 1];
   const dlogTop = x => (x[n - 1] - x[n - 2]) / (lp[n - 1] - lp[n - 2]), dlogBot = x => (x[1] - x[0]) / (lp[1] - lp[0]);
   const outSlope = (x, l) => l > lpHi ? dlogTop(x) / Math.exp(l) : l < lpLo ? dlogBot(x) / Math.exp(l) : NaN;
   const k0 = kStart || S.k, ps = pStart || p0;
   let k = Float64Array.from(k0), p = Float64Array.from(ps);
-  const R = { k_hat: F(n), V_Bi: F(n), V_Ei: F(n), V_Hi: F(n), Wi: F(n), L: 0, E: 0, z: 0, mass_clipped: 0, newton_fail: 0, den_neg: 0, Xi: F(n), Ri: F(n) };   // Xi, Ri: diagnostic split of Wi (equal weights a[1] = a[2])
-  const a = S.alpha, wpp = F(n), w1 = F(n), wp1 = F(n);
-  const buf = () => F(n), w_q = buf(), wp_q = buf(), wh_q = buf(), wph_q = buf(), zkw = buf(), ekp = buf(), epk = buf(), del = buf(), xiH = buf(), xiE = buf(), sH = buf(), tH = buf();
-  const lastdy = buf(); R.fail_mass = F(n);
-  const k_hat = buf(), wh_B = buf(), lq = buf(), q = buf(), s_w1 = buf(), s_wp1 = buf(), y = buf();
-  let Ksum0 = 0, KP0 = 0; for (let i = 0; i < n; i++) { Ksum0 += pmf[i] * k0[i]; KP0 += pmf[i] * k0[i] * ps[i]; }
+  const R = { k_hat: F(n), V_Bi: F(n), V_Ei: F(n), V_Hi: F(n), Wi: F(n), L: 0, E: 0, z: 0, mass_clipped: 0, newton_fail: 0, den_neg: 0, fail_mass: F(n) };
+  const a = S.alpha, w1 = F(n), wp1 = F(n);
+  const buf = () => F(n), w_q = buf(), wp_q = buf(), wh_q = buf(), wph_q = buf(), zkw = buf(), ekp = buf(), epk = buf(), del = buf(), xiH = buf(), xiE = buf();
+  const lastdy = buf(), k_hat = buf(), wh_B = buf(), lq = buf(), q = buf(), s_w1 = buf(), s_wp1 = buf(), y = buf(), k1 = buf(), p1 = buf(), eps1 = buf(), xiE1 = buf(), Ei = buf();
+  let chi0 = S.chi_H, xi0 = null;
   for (let st = 0; st < steps; st++) {
-    const e0 = mode === 'firstorder' ? 0 : st / N, c = mode === 'firstorder' ? 1 : 1 / N;
+    const e0 = fo ? 0 : st / N, c = fo ? 1 : 1 / N;
     for (let i = 0; i < n; i++) lq[i] = Math.log(p[i]);
     loc(lq, J, T);
     for (let i = 0; i < n; i++) {
-      const j = J[i], t = T[i], ip = (v) => v[j] + (v[j+1] - v[j]) * t;
+      const j = J[i], t = T[i], ip = v => v[j] + (v[j+1] - v[j]) * t;
       w_q[i] = ip(w0) + e0 * ip(wh); wp_q[i] = ip(wp0) + e0 * ip(wph); wh_q[i] = ip(wh); wph_q[i] = ip(wph);
       if (lq[i] > lpHi || lq[i] < lpLo) { wp_q[i] = outSlope(w0, lq[i]) + e0 * outSlope(wh, lq[i]); wph_q[i] = outSlope(wh, lq[i]); }
-      zkw[i] = ip(S.z_k_w); ekp[i] = ip(S.eps_kp); epk[i] = ip(S.eps_pk); del[i] = ip(S.del); xiH[i] = ip(S.xi_H); xiE[i] = ip(S.xi_E); if (S.dynF) { sH[i] = ip(S.sH); tH[i] = ip(S.tH); }
+      zkw[i] = ip(S.z_k_w); ekp[i] = ip(S.eps_kp); epk[i] = ip(S.eps_pk); del[i] = ip(S.del); xiH[i] = ip(S.xi_H); xiE[i] = ip(S.xi_E);
     }
-    if (mode === 'firstorder') {
-      for (let i = 0; i < n; i++) { k_hat[i] = k[i] * (wh_q[i] * zkw[i] + wph_q[i] * S.z_k_wp) / (1 - ekp[i] * epk[i]); wh_B[i] = wh_q[i]; }
+    if (S.update && st === 0) {   // households' externalities at the starting allocation
+      let Es = 0; for (let i = 0; i < n; i++) Es += pmf[i] * w_q[i] * k[i];
+      const H = householdEffects(S, k, p, S.Omega * Es, p, epk); chi0 = H.chi_H; xi0 = H.xi_H;
+    }
+    let chiH = S.update ? chi0 : S.chi_H; const xiHs = S.update ? xi0 : xiH;
+    if (fo) {
+      for (let i = 0; i < n; i++) {
+        const ekw = ekp[i] + zkw[i] * wp_q[i] * p[i];   // elasticity of credit in the PD along the schedule: the loan's own weight moves with the PD
+        k_hat[i] = k[i] * (wh_q[i] * zkw[i] + wph_q[i] * S.z_k_wp) / (1 - ekw * epk[i]);
+        const p_hat = p[i] * epk[i] * k_hat[i] / k[i];
+        wh_B[i] = wh_q[i] + wp_q[i] * p_hat;
+      }
     } else {
       const e1 = (st + 1) / N;
       for (let i = 0; i < n; i++) { w1[i] = w0[i] + e1 * wh[i]; wp1[i] = wp0[i] + e1 * wph[i]; }
-      const wpp1 = slope(wp1, p0); y.fill(0);
+      const wpp1 = S.z_k_wp !== 0 ? slope(wp1, p0) : null; y.fill(0);
       let it = 0, conv = false, mden = Infinity;
       for (; it < 50; it++) {
         for (let i = 0; i < n; i++) { q[i] = p[i] * Math.exp(epk[i] * y[i]); lq[i] = Math.log(q[i]); }
@@ -1175,52 +1270,117 @@ function reformEffects(mode, S, w0, w1end, N, kStart, pStart) {   // kStart, pSt
       }
       if (mden <= 0) R.den_neg++;   // step-equation divisor not positive for some loan: the solution is not on the stable branch
       if (!conv) { R.newton_fail++; for (let i = 0; i < n; i++) if (!(lastdy[i] < 1e-13)) R.fail_mass[i] = 1; }   // loans whose step did not converge
-      for (let i = 0; i < n; i++) { q[i] = p[i] * Math.exp(epk[i] * y[i]); lq[i] = Math.log(q[i]); }
-      loc(lq, Jq, Tq); apply(w1, Jq, Tq, s_w1);
-      for (let i = 0; i < n; i++) { k_hat[i] = N * k[i] * (Math.exp(y[i]) - 1); wh_B[i] = N * (s_w1[i] - w_q[i]); }
-    }
-    // E_hat, L_hat, z_hat, V_hat (competitive)
-    let E = 0, L = 0, D = 0, Ks = 0, KP = 0, VB = 0, VE = 0, VH = 0, chiH = S.chi_H;
-    if (mode !== 'firstorder' && S.dynF) {   // change 118: F and E(v | v <= z) at the current threshold z* + z (reform_effects.m)
-      const sh = shock(S.z_star + R.z, S.nu_z, S.sig_z);
-      for (let i = 0; i < n; i++) xiH[i] += S.gH * (sh.F * (1 - (sh.Ec * sH[i] + tH[i])) - S.F0 * (1 - (S.E0 * sH[i] + tH[i])));
-      chiH = S.chi_H * sh.F / S.F0;
-    }
-    for (let i = 0; i < n; i++) {
-      const Ei = S.Omega * (k[i] * wh_q[i] + k_hat[i] * (w_q[i] + wp_q[i] * p[i] * epk[i]));
-      E += pmf[i] * Ei; L += pmf[i] * k_hat[i]; D += del[i] * k_hat[i] * pmf[i]; Ks += k[i] * pmf[i]; KP += k[i] * p[i] * pmf[i];
-      const vE = -S.mu * xiE[i] * k_hat[i] - S.mu * wh_B[i] * k[i], vH = -S.mu * (chiH * Ei + xiH[i] * k_hat[i]);
-      R.k_hat[i] += c * k_hat[i]; R.V_Ei[i] += c * vE; R.V_Hi[i] += c * vH; R.Wi[i] += c * (a[1] * vE + a[2] * vH);
-      R.Xi[i] += c * a[1] * S.mu * k_hat[i] * (w_q[i] - xiE[i] - xiH[i]);   // exact-form term: (mu/3)(pi - b(p)) dk
-      R.Ri[i] += c * a[1] * S.mu * (k[i] * wh_q[i] + k_hat[i] * wp_q[i] * p[i] * epk[i] - k[i] * wh_B[i]);   // mechanical residual: schedule change + slope term - own-weight change
-    }
-    R.L += c * L; R.E += c * E; R.z += c * (L - E - D) / ((1 + S.r) * (Ks - KP));
-    if (mode !== 'firstorder') {   // reform_effects.m updates after every step (i < numel(e) = N+1), the last included
       let clip = 0;
       for (let i = 0; i < n; i++) {
-        k[i] += k_hat[i] / N;
+        k_hat[i] = N * k[i] * (Math.exp(y[i]) - 1); k1[i] = k[i] * Math.exp(y[i]);
         const pn = p[i] * Math.exp(epk[i] * y[i]);
-        if (pn < 2.2250738585072014e-308 || pn > 1) clip += pmf[i];
-        p[i] = Math.min(Math.max(pn, 2.2250738585072014e-308), 1);
+        if (pn < REALMIN || pn >= 1) clip += pmf[i];
+        p1[i] = Math.min(Math.max(pn, REALMIN), 1 - 1e-12); lq[i] = Math.log(p1[i]);
       }
       R.mass_clipped = Math.max(R.mass_clipped, clip);
+      loc(lq, Jq, Tq); apply(w1, Jq, Tq, s_w1); apply(S.xi_E, Jq, Tq, xiE1);   // the new schedule and the entrepreneurs' externality at the loans' new PDs
+      for (let i = 0; i < n; i++) wh_B[i] = N * (s_w1[i] - w_q[i]);
     }
+    // equity, credit, failure state and welfare of the step (competitive: the bank's mechanical cost passes to its borrowers)
+    let E = 0, L = 0, D = 0;
+    for (let i = 0; i < n; i++) {
+      const Efo = S.Omega * (k[i] * wh_q[i] + k_hat[i] * (w_q[i] + wp_q[i] * p[i] * epk[i]));
+      E += pmf[i] * Efo; L += pmf[i] * k_hat[i]; D += del[i] * k_hat[i] * pmf[i];
+      Ei[i] = fo ? Efo : N * S.Omega * (s_w1[i] * k1[i] - w_q[i] * k[i]);   // large reform: exact change of equity per loan in the step
+    }
+    let xiH1 = null;
+    if (!fo && S.update) {   // households' externalities at the end of the step; the step uses the average of start and end
+      let Es = 0; for (let i = 0; i < n; i++) Es += pmf[i] * s_w1[i] * k1[i];
+      apply(S.eps_pk, Jq, Tq, eps1);
+      const H = householdEffects(S, k1, p1, S.Omega * Es, p1, eps1);
+      chiH = (chi0 + H.chi_H) / 2; xiH1 = H.xi_H; chi0 = H.chi_H;
+    } else if (!fo) { xiH1 = apply(S.xi_H, Jq, Tq, F(n)); }
+    for (let i = 0; i < n; i++) {
+      const km = fo ? k[i] : (k[i] + k1[i]) / 2, xe = fo ? xiE[i] : (xiE[i] + xiE1[i]) / 2, xh = fo ? xiHs[i] : (xiHs[i] + xiH1[i]) / 2;
+      const vE = -S.mu * xe * k_hat[i] - S.mu * wh_B[i] * km, vH = -S.mu * (chiH * Ei[i] + xh * k_hat[i]);
+      R.k_hat[i] += c * k_hat[i]; R.V_Ei[i] += c * vE; R.V_Hi[i] += c * vH; R.Wi[i] += c * (a[1] * vE + a[2] * vH);
+    }
+    if (!fo && S.update) xi0 = xiH1;
+    R.L += c * L; R.E += c * E; R.z += c * (L - E - D) / S.Pi_z;
+    if (!fo) { k.set(k1); p.set(p1); }
   }
   R.V_B = 0; R.V_E = sumw(pmf, R.V_Ei); R.V_H = sumw(pmf, R.V_Hi); R.W = sumw(pmf, R.Wi);
   R.k = k; R.p = p;
-  if (mode !== 'firstorder') {
+  if (!fo) {   // credit, equity and the share of failing banks from the final allocation
     for (let i = 0; i < n; i++) lq[i] = Math.log(p[i]);
     loc(lq, Jq, Tq); apply(w1end, Jq, Tq, s_w1);
     const om0 = F(n); { const lps = F(n); for (let i = 0; i < n; i++) lps[i] = Math.log(ps[i]); loc(lps, J, T); apply(w0, J, T, om0); }
-    let K1 = 0, Ks1 = 0, L = 0, E = 0;
-    for (let i = 0; i < n; i++) { K1 += pmf[i] * k[i] * p[i]; Ks1 += pmf[i] * k[i]; L += pmf[i] * (k[i] - k0[i]); E += pmf[i] * (s_w1[i] * k[i] - om0[i] * k0[i]); }
+    let L = 0, E = 0, Es = 0;
+    for (let i = 0; i < n; i++) { L += pmf[i] * (k[i] - k0[i]); E += pmf[i] * (s_w1[i] * k[i] - om0[i] * k0[i]); Es += pmf[i] * om0[i] * k0[i]; }
     R.L = L; R.E = S.Omega * E;
-    R.z = ((1 + S.r) * S.z_star * (Ksum0 - KP0) + (1 + S.post_liquid) * L - R.E - S.rec * (K1 - KP0)) / ((1 + S.r) * (Ks1 - K1)) - S.z_star;
+    R.P = bankShock(S, k, p, S.Omega * Es + R.E, p, null, false).P;
+    R.z = norminv(R.P) - S.z_star;
   }
   return R;
 }
 
-const api = { calibrate, reformEffects, DEFAULTS, TABLE5_ZETA, SIMPLE, normcdf, norminv, shock };
+// ---------- optimal_weights.m ----------
+// Optimal risk weights for the given Omega, with externalities and credit at the optimal allocation:
+//   (1 + Omega Delta) w = b(p) + Omega Delta / zeta_bar,  Delta = -(alpha_H/alpha_B) chi_H - 1/Omega.
+// One repetition G(w): weights -> credit and PDs (large reform, 5 steps) -> externalities -> new weights. The optimum is the fixed point w = G(w).
+// opt.memory = 0: the iteration of optimal_weights.m, w <- w + step (G(w) - w) with step 0.05, until the largest change is below tol = 1e-5.
+// opt.memory > 0 (default 5): Anderson acceleration of the same repetition with the same stopping rule; it reaches the same fixed point in fewer repetitions.
+//   An accelerated step is kept when the residual stays below growth times the last one. Otherwise the search also takes one step of the plain iteration from the same weights
+//   (halved up to twice while its residual is not finite) and keeps the step with the smaller residual. The search stops without an optimum after maxev repetitions.
+function optimalWeights(S, wStart, opt) {
+  const o = Object.assign({ step: 0.05, tol: 1e-5, maxit: 2000, N: 5, memory: 5, beta: 0.1, growth: 2, maxev: 80 }, opt), n = S.p.length, aB = S.alpha[0], aE = S.alpha[1], aH = S.alpha[2];
+  const S2 = Object.assign({}, S, { update: false });   // only credit and PDs are needed from reformEffects
+  const zbar = F(n); for (let i = 0; i < n; i++) zbar[i] = Math.abs(S.z_k_w[i]) / (1 - S.eps_kp[i] * S.eps_pk[i]);
+  const loc = locator(S.lp), J = new Int32Array(n), T = F(n), lq = F(n), wq = F(n);
+  let evals = 0;
+  const G = w => {   // residual G(w) - w, with b(p) and Delta at these weights
+    const R = reformEffects('largereform', S2, wStart, w, o.N); evals++;
+    for (let i = 0; i < n; i++) lq[i] = Math.log(R.p[i]);
+    loc(lq, J, T); apply(w, J, T, wq);
+    let E = 0; for (let i = 0; i < n; i++) E += S.pmf[i] * R.k[i] * wq[i];
+    const H = householdEffects(S, R.k, R.p, S.Omega * E, S.p, S.eps_pk), f = F(n), b = F(n);
+    const Delta = -(aH / aB) * H.chi_H - 1 / S.Omega; let dev = 0;
+    for (let i = 0; i < n; i++) { b[i] = (aE / aB) * S.xi_E[i] + (aH / aB) * H.xi_H[i]; f[i] = (b[i] + S.Omega * Delta / zbar[i]) / (1 + S.Omega * Delta) - w[i]; const a = Math.abs(f[i]); if (!(a <= dev)) dev = a; }
+    return { f, dev, b, Delta };
+  };
+  let w = Float64Array.from(wStart), r = G(w);
+  const done = () => ({ w, b: r.b, Delta: r.Delta, dev: r.dev, it: evals, converged: r.dev < o.tol });
+  if (!o.memory) {
+    while (r.dev >= o.tol && evals < o.maxit) { for (let i = 0; i < n; i++) w[i] += o.step * r.f[i]; r = G(w); }
+    return done();
+  }
+  const fin = Number.isFinite; let Wh = [], Fh = [];
+  while (r.dev >= o.tol && evals < o.maxev) {
+    Wh.push(Float64Array.from(w)); Fh.push(r.f); if (Wh.length > o.memory + 1) { Wh.shift(); Fh.shift(); }
+    const m = Wh.length - 1, f = r.f, wA = F(n);
+    for (let i = 0; i < n; i++) wA[i] = w[i] + o.beta * f[i];
+    if (m > 0) {   // least squares: the combination of the last residual differences closest to the current residual
+      const A = [...Array(m)].map(() => F(m)), rhs = F(m);
+      for (let a = 0; a < m; a++) { for (let c = a; c < m; c++) { let sa = 0; for (let i = 0; i < n; i++) sa += (Fh[a+1][i] - Fh[a][i]) * (Fh[c+1][i] - Fh[c][i]); A[a][c] = sa; A[c][a] = sa; }
+        let sr = 0; for (let i = 0; i < n; i++) sr += (Fh[a+1][i] - Fh[a][i]) * f[i]; rhs[a] = sr; }
+      let tr = 0; for (let a = 0; a < m; a++) tr += A[a][a]; for (let a = 0; a < m; a++) A[a][a] += 1e-12 * tr;
+      const gam = solveSym(A, rhs);
+      for (let a = 0; a < m; a++) { const ga = gam[a]; for (let i = 0; i < n; i++) wA[i] -= ga * ((Wh[a+1][i] - Wh[a][i]) + o.beta * (Fh[a+1][i] - Fh[a][i])); }
+    }
+    const rA = G(wA);
+    if (rA.dev < o.growth * r.dev) { w = wA; r = rA; continue; }   // a residual that is not finite fails this comparison
+    const wP = F(n); let rP = null;
+    for (let h = 0, st = o.step; h < 3; h++, st /= 2) { for (let i = 0; i < n; i++) wP[i] = w[i] + st * f[i]; rP = G(wP); if (fin(rP.dev)) break; }
+    if (fin(rP.dev) && !(rA.dev < rP.dev)) { w = wP; r = rP; }
+    else if (fin(rA.dev)) { w = wA; r = rA; }
+    else break;   // no finite step from these weights
+  }
+  return done();
+}
+function solveSym(A, b) {   // Gaussian elimination with partial pivoting for a small system
+  const m = b.length, M = A.map((r, i) => [...r, b[i]]);
+  for (let c = 0; c < m; c++) { let pv = c; for (let r = c + 1; r < m; r++) if (Math.abs(M[r][c]) > Math.abs(M[pv][c])) pv = r; [M[c], M[pv]] = [M[pv], M[c]];
+    for (let r = c + 1; r < m; r++) { const fct = M[r][c] / M[c][c]; for (let k = c; k <= m; k++) M[r][k] -= fct * M[c][k]; } }
+  const x = F(m); for (let r = m - 1; r >= 0; r--) { let sv = M[r][m]; for (let k = r + 1; k < m; k++) sv -= M[r][k] * x[k]; x[r] = sv / M[r][r]; }
+  return x;
+}
+
+const api = { calibrate, reformEffects, optimalWeights, bankShock, householdEffects, DEFAULTS, TABLE5_ZETA, SIMPLE, ZETA_P_K, EPS_P_K_UNIFORM, normcdf, norminv, Phi, phi };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.RWEngine = api;
 })(typeof window !== 'undefined' ? window : this);
 </script>
@@ -1228,13 +1388,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = api; else 
 <script>
 (function () {
 'use strict';
-const NAMES = { fed: 'Fed proposal', sa: 'Standardized approach', u65: 'Uniform 65%', u95: 'Uniform 95%', u100: 'Uniform 100%', flat: 'Best flat (80%)', ig2: 'Best two ratings (64% / 109%)', lin: 'Best linear', iso: 'Best isoelastic', fb: 'Optimal schedule' };
-const LABEL = { lin: 'Best linear, <span class="nwf"><i>ω</i> = 0.69 + 9.50 <i>p</i></span>', iso: 'Best isoelastic, <span class="nwf"><i>ω</i> = 1.62 <i>p</i><sup>0.12</sup></span>', ig2: 'Best two ratings <span class="nwf">(64% / 109%)</span>' };   // fixed markup, set as HTML
+const NAMES = { fed: 'Fed proposal', sa: 'Standardized approach', u65: 'Uniform 65%', u95: 'Uniform 95%', u100: 'Uniform 100%', flat: 'Best flat (76%)', ig2: 'Best two ratings (60% / 104%)', lin: 'Best linear', iso: 'Best isoelastic', fb: 'Optimal schedule' };
+const LABEL = { lin: 'Best linear, <span class="nwf"><i>ω</i> = 0.70 + 5.08 <i>p</i></span>', iso: 'Best isoelastic, <span class="nwf"><i>ω</i> = 1.46 <i>p</i><sup>0.11</sup></span>', ig2: 'Best two ratings <span class="nwf">(60% / 104%)</span>' };   // fixed markup, set as HTML
 const label = r => LABEL[r] || NAMES[r];
 const ORDER = ['fed', 'sa', 'u65', 'u95', 'u100', 'flat', 'ig2', 'lin', 'iso', 'fb'];
 const GROUPS = ['AAA to AA−', 'A+ to A−', 'BBB+ to BB−', 'Below BB−'];
 const T5 = [-0.878, -1.381, -0.682, -0.231].map(v => v * (-0.349 / -0.709));
-const LN1000 = Math.log(1000), P_SHOW = 0.10;
+const P_SHOW = 0.10, EPS_UNIFORM = 0.019 / 0.01379;   // one risk elasticity for all loans: Table 4 column (1) over the sample mean PD
 const $ = id => document.getElementById(id);
 
 // worker from the engine source
@@ -1248,7 +1408,7 @@ function workerMain() {
   let fTab = null, cache = { key: null, C: null }, latest = 0;
   const E = self.RWEngine;
   self.onmessage = e => { const m = e.data; if (m.type === 'init') { fTab = m.fTab; return; } latest = m.id; setTimeout(() => run(m), 0); };
-  const LIN = ['L', 'E', 'z', 'V_E', 'V_H', 'W'], VEC = ['k_hat', 'Wi', 'V_Ei', 'V_Hi'];
+  const LIN = ['L', 'E', 'z'], QUAD = ['V_E', 'V_H', 'W'], VLIN = ['k_hat'], VQUAD = ['Wi', 'V_Ei', 'V_Hi'];   // step error of credit, equity and the failure state: proportional to 1/N; of the welfare terms, which average the start and the end of each step: 1/N^2 leads
   function pbarEnd(R, S, fo) {   // loan-weighted average PD after the reform; first order: p + p eps_pk k_hat / k
     let num = 0;
     for (let i = 0; i < S.p.length; i++) num += S.pmf[i] * (fo ? S.p[i] * (1 + S.eps_pk[i] * R.k_hat[i] / S.k[i]) : R.p[i]);
@@ -1262,27 +1422,37 @@ function workerMain() {
     const B = E.reformEffects('largereform', S, w0, w1, m.N / 2);   // N is even
     const o = Object.assign({}, A);
     LIN.forEach(f => o[f] = 2 * A[f] - B[f]);
-    VEC.forEach(f => o[f] = A[f].map((v, i) => 2 * v - B[f][i]));
+    QUAD.forEach(f => o[f] = (4 * A[f] - B[f]) / 3);
+    VLIN.forEach(f => o[f] = A[f].map((v, i) => 2 * v - B[f][i]));
+    VQUAD.forEach(f => o[f] = A[f].map((v, i) => (4 * v - B[f][i]) / 3));
     o.newton_fail = A.newton_fail + B.newton_fail; o.mass_clipped = Math.max(A.mass_clipped, B.mass_clipped); o.den_neg = A.den_neg + B.den_neg;
     o.fail_mass = A.fail_mass.map((v, i) => v || B.fail_mass[i]);
     o.pbar = 2 * pbarEnd(A, S, false) - pbarEnd(B, S, false);   // loan-weighted average PD after the reform, extrapolated like the aggregates
     return o;
   }
   function pick(R, C, r) {
-    const Fz = C.P.F_z_star;   // change 118: Student-t aggregate shock, shock_t.m
-    const o = { E: 100 * R.E / C.E0, L: 100 * R.L / C.L0, z: R.z, dP: E.shock(C.P.z_star + R.z, C.S.nu_z, C.S.sig_z).F - Fz, pbar0: pbarStart(C.S), pbar1: R.pbar, dPbar: 100 * (R.pbar - pbarStart(C.S)), V_E: R.V_E, V_H: R.V_H, W: R.W, nf: R.newton_fail || 0, clip: R.mass_clipped || 0, den: R.den_neg || 0 };
+    const Fz = C.P.F_z_star;   // z_star + R.z is the inverse normal of the share of failing banks after the reform (reform_effects.m)
+    const o = { E: 100 * R.E / C.E0, L: 100 * R.L / C.L0, z: R.z, dP: E.normcdf(C.S.z_star + R.z) - Fz, pbar0: pbarStart(C.S), pbar1: R.pbar, dPbar: 100 * (R.pbar - pbarStart(C.S)), V_E: R.V_E, V_H: R.V_H, W: R.W, nf: R.newton_fail || 0, clip: R.mass_clipped || 0, den: R.den_neg || 0 };
     const S = C.S; let fm = 0, plo = Infinity, phi = 0;
     if (R.fail_mass) R.fail_mass.forEach((v, i) => { if (v) { fm += S.pmf[i]; plo = Math.min(plo, S.p[i]); phi = Math.max(phi, S.p[i]); } });
     o.failMass = fm; o.failLo = plo; o.failHi = phi;
     o.finite = ['E', 'L', 'z', 'V_E', 'V_H', 'W'].every(f => Number.isFinite(o[f]));
     o.reasons = [];
+    if (!C.sd_ok) o.reasons.push('the failure model has no bank shock that gives this baseline bailout probability');
+    if (C.S.mu <= 0) o.reasons.push('the inputs imply a negative cost of bank equity');
+    if (r === 'fb' && C.optOK === false) o.reasons.push('the search for the optimal schedule did not converge');
     if (C.denom_min <= 0) o.reasons.push('the credit-response divisor 1 − ε(k,p)·ε(p,k) is not positive for some loans');
     if (o.nf > 0) o.reasons.push(`the step equation did not converge for ${(100 * fm).toFixed(3)}% of loans (initial PD ${(100 * plo).toFixed(1)}% to ${(100 * phi).toFixed(1)}%)`);
     if (o.den > 0) o.reasons.push('the divisor of the step equation is not positive for some loans');
     if (!o.finite) o.reasons.push('some results are not finite');
-    if (r) { let neg = 0; const w = C.schedules[r]; for (let i = 0; i < w.length; i++) if (w[i] < 0) neg += S.pmf[i]; if (neg > 0) o.reasons.push(`the schedule sets negative risk weights for ${(100 * neg).toFixed(1)}% of loans`); }
+    if (r) { let neg = 0; const w = C.schedules[r]; for (let i = 0; i < w.length; i++) if (w[i] < 0) neg += S.pmf[i]; if (neg > 0) o.reasons.push(`the schedule sets negative risk weights for ${100 * neg >= 0.05 ? (100 * neg).toFixed(1) : (100 * neg).toPrecision(1)}% of loans`); }
     o.unstable = o.reasons.length > 0;
     return o;
+  }
+  function ensureOpt(C) {   // optimal schedule for the current inputs (optimal_weights.m), computed once per input set
+    if (C.schedules.fb) return;
+    const O = C.sd_ok ? E.optimalWeights(C.S, C.schedules.irba) : { w: C.schedules.irba.slice(), converged: false };
+    C.schedules.fb = O.w; C.optOK = O.converged;
   }
   function run(m) {
     if (m.id !== latest) return;
@@ -1292,18 +1462,21 @@ function workerMain() {
     const C = cache.C, S = C.S, n = S.p.length;
     const credit = new Float64Array(n); let ks = 0; for (let i = 0; i < n; i++) { credit[i] = S.pmf[i] * S.k[i]; ks += credit[i]; } for (let i = 0; i < n; i++) credit[i] /= ks;
     let sd2 = 0, k2 = 0; for (let i = 0; i < n; i++) { sd2 += S.pmf[i] * S.p[i] * S.p[i]; k2 += S.pmf[i] * S.k[i] * S.k[i]; }
-    const R = evalR(C, m.reform, m);
-    const Rfo = m.method === 'fo' ? R : E.reformEffects('firstorder', S, C.schedules.irba, C.schedules[m.reform], 1);
-    self.postMessage({ type: 'main', id: m.id, alpha: Array.from(S.alpha), req: { reform: m.reform, method: m.method, N: m.N }, kModelMean: C.L0, kModelSd: Math.sqrt(k2 - C.L0 * C.L0), p: S.p, pmf: S.pmf, credit, schedules: C.schedules, eps_p_k: C.eps_p_k, meanp: C.meanp, pmed: C.pmed,
-      sdp: Math.sqrt(sd2 - C.meanp * C.meanp), sigma_log_k: C.sigma_log_k, kmean: C.kmean, ksd: C.ksd, kg: C.kg, pdfk: C.pdfk, k: S.k, share: C.share, xiE: S.xi_E, xiH: S.xi_H, mu: S.mu, Fz: C.P.F_z_star, k_hat_fo: Rfo.k_hat,
+    C.res = C.res || {}; C.fo = C.fo || {};
+    const store = C.res[m.method + '|' + m.N] = C.res[m.method + '|' + m.N] || {};   // results of this input set, calculation and N: a change of reform reuses them
+    const get = r => { if (r === 'fb') ensureOpt(C); return store[r] || (store[r] = evalR(C, r, m)); };
+    const R = get(m.reform);
+    const Rfo = m.method === 'fo' ? R : (C.fo[m.reform] || (C.fo[m.reform] = E.reformEffects('firstorder', S, C.schedules.irba, C.schedules[m.reform], 1)));
+    self.postMessage({ type: 'main', id: m.id, alpha: Array.from(S.alpha), req: { reform: m.reform, method: m.method, N: m.N }, kModelMean: C.L0, kModelSd: Math.sqrt(k2 - C.L0 * C.L0), p: S.p, pmf: S.pmf, credit, schedules: C.schedules, optOK: C.optOK, meanp: C.meanp, pmed: C.pmed,
+      sdp: Math.sqrt(sd2 - C.meanp * C.meanp), eps_groups: C.eps_p_k_groups, eps_uniform: C.eps_p_k_uniform, b: C.b, k: S.k, share: C.share, xiE: S.xi_E, xiH: S.xi_H, mu: S.mu, Fz: C.P.F_z_star, k_hat_fo: Rfo.k_hat,
       R: Object.assign(pick(R, C, m.reform), { k_hat: R.k_hat, Wi: R.Wi, V_Ei: R.V_Ei, V_Hi: R.V_Hi }), ms: performance.now() - t0 });
     const rows = {}; rows[m.reform] = pick(R, C, m.reform);
-    const rest = ['fed', 'sa', 'u65', 'u95', 'u100', 'flat', 'ig2', 'lin', 'iso', 'fb'].filter(r => r !== m.reform);
+    const rest = ['fed', 'sa', 'u65', 'u95', 'u100', 'flat', 'ig2', 'lin', 'iso', 'fb'].filter(r => r !== m.reform);   // the optimal schedule last: it is searched first
     (function next() {
       if (m.id !== latest) return;
       if (!rest.length) { self.postMessage({ type: 'table', id: m.id, req: { reform: m.reform, method: m.method, N: m.N }, rows, done: true, ms: performance.now() - t0 }); return; }
-      const r = rest.shift(); rows[r] = pick(evalR(C, r, m), C, r);
-      self.postMessage({ type: 'table', id: m.id, req: { reform: m.reform, method: m.method, N: m.N }, rows, done: false });
+      const r = rest.shift(); rows[r] = pick(get(r), C, r);
+      self.postMessage({ type: 'table', id: m.id, req: { reform: m.reform, method: m.method, N: m.N }, rows, done: false, fb: r === 'fb' ? C.schedules.fb : null, fbOK: C.optOK });
       setTimeout(next, 0);
     })();
   }
@@ -1312,9 +1485,10 @@ function workerMain() {
 // ---------- state and controls ----------
 const zq = [0.01, 0.25, 0.50, 0.75, 0.99].map(normInv), qlp = [-9.210, -6.725, -5.547, -4.382, -1.609];
 const SIG0 = zq.reduce((s, z, i) => s + z * qlp[i], 0) / zq.reduce((s, z) => s + z * z, 0);
-const DEF = { LGD: 0.45, M: 5, mu_log_p: -5.519, sigma_log_p: SIG0, mean_k: 9728, mu_log_k_eur: 14.767, rho: -0.3,
-              eps_p_k: null, Omega: 0.08, alpha_H: 1, S_IG: 0.57, kappa_T: 0.3, F_z_star: 0.05, r: 0.0468, post_liquid: 0.1965, zu: -0.349, eku: -0.089, z0: T5[0], z1: T5[1], z2: T5[2], z3: T5[3], e0: 0, e1: 0, e2: -0.042, e3: 0 };
-const state = { inp: {}, epsAuto: true, het: false, reform: 'fed', method: 'lr', N: 10 };
+const DEF = { LGD: 0.43, M: 5, mu_log_p: -5.519, sigma_log_p: SIG0, mean_k: 9728,
+              eps_p_k: null, g0: null, g1: null, g2: null, g3: null, Omega: 0.08, alpha_H: 1, S_IG: 0.57, kappa_T: 0.3, F_z_star: 0.0066, r: 0.0468, post_liquid: 0.1965, zu: -0.349, eku: -0.089, z0: T5[0], z1: T5[1], z2: T5[2], z3: T5[3], e0: 0, e1: 0, e2: -0.042, e3: 0 };
+const state = { inp: {}, epsAuto: true, epsGAuto: true, epsHet: true, het: false, reform: 'fed', method: 'lr', N: 10 };   // epsHet: risk response by rating group (baseline); epsAuto, epsGAuto: its values follow the calibration until edited
+const EPS_KEYS = ['eps_p_k', 'g0', 'g1', 'g2', 'g3'];
 let baseKey = null;
 
 const hb = $('hetbody');
@@ -1322,6 +1496,9 @@ GROUPS.forEach((g, i) => { const tr = document.createElement('tr'); const td = d
   ['z', 'e'].forEach(c => { const t = document.createElement('td'); const d = document.createElement('div'); d.className = 'ctl'; d.dataset.key = c + i; d.dataset.nos = '1';
     d.dataset.min = c === 'z' ? '-1' : '-0.2'; d.dataset.max = c === 'z' ? '-0.001' : '0'; d.dataset.step = '0.001'; t.append(d); tr.append(t); });
   hb.append(tr); });
+GROUPS.forEach((g, i) => { const tr = document.createElement('tr'); const td = document.createElement('td'); td.textContent = g; tr.append(td);
+  const t = document.createElement('td'); const d = document.createElement('div'); d.className = 'ctl'; d.dataset.key = 'g' + i; d.dataset.nos = '1';
+  d.dataset.min = '-1'; d.dataset.max = '2.5'; d.dataset.step = '0.01'; t.append(d); tr.append(t); $('rhetbody').append(tr); });
 
 const ctls = {};
 document.querySelectorAll('.ctl[data-key]').forEach(el => {
@@ -1330,13 +1507,13 @@ document.querySelectorAll('.ctl[data-key]').forEach(el => {
   nb.type = 'number'; nb.min = el.dataset.min; nb.max = el.dataset.max; nb.step = el.dataset.step; nb.id = 'n_' + key;
   let rg = null;
   if (el.dataset.nos) { row.style.gridTemplateColumns = 'minmax(0,1fr)'; row.append(nb);
-    const tr = el.closest('tr'); nb.setAttribute('aria-label', (key[0] === 'z' ? 'zeta k,omega ' : 'epsilon k,p ') + (tr ? tr.firstChild.textContent : '')); }
+    const tr = el.closest('tr'); nb.setAttribute('aria-label', (key[0] === 'z' ? 'zeta k,omega ' : key[0] === 'g' ? 'epsilon p,k ' : 'epsilon k,p ') + (tr ? tr.firstChild.textContent : '')); }
   else { rg = document.createElement('input'); rg.type = 'range'; rg.min = el.dataset.min; rg.max = el.dataset.max; rg.step = el.dataset.step; rg.id = 'r_' + key;
     rg.setAttribute('aria-label', lab.textContent); lab.htmlFor = nb.id; row.append(rg, nb); }
   el.append(row);
   const dec = (el.dataset.step.split('.')[1] || '').length;
   const set = v => { const s = (+v).toFixed(dec); if (rg) rg.value = s; nb.value = s; };
-  const on = v => { state.inp[key] = v; if (key === 'eps_p_k') state.epsAuto = false; schedule(); };
+  const on = v => { state.inp[key] = v; if (key === 'eps_p_k') state.epsAuto = false; if (/^g[0-3]$/.test(key)) state.epsGAuto = false; schedule(); };
   if (rg) rg.addEventListener('input', () => { nb.value = rg.value; on(+rg.value); });
   nb.addEventListener('change', () => { const v = +nb.value; if (Number.isFinite(v)) { if (rg) rg.value = v; on(v); } });
   ctls[key] = { set, rg, nb, name: lab ? lab.textContent.replace(/\s+/g, ' ').trim() : '' };
@@ -1346,23 +1523,22 @@ document.querySelectorAll('.ctl[data-key]').forEach(el => {
 const HELP = {
   calc: '<p><b>Approximation.</b> Linear approximation around the current IRBA schedule. Welfare scales one‑for‑one with the size of the reform.</p><p><b>Full simulation.</b> The reform is applied in <i>N</i> small steps, and at each step every loan adjusts its credit and default risk. Results are extrapolated to infinitely many steps.</p>',
   best: 'Best schedules keep the parameters that maximize welfare at the baseline calibration, also under changed assumptions.',
-  cbr: '<p>Firm net income lost per euro of expected bailout cost saved. A ratio of 52% means firms lose €0.52 for every €1 saved. Lower values are better.</p><p>Firm net income includes the equity cost banks pass on through loan rates. Bailout cost includes the deadweight cost of public funds.</p><p>When a reform raises both firm net income and bailout cost, the ratio is firm net income gained per euro of added bailout cost, and higher values are better.</p>',
-  mu_log_p: 'Average log probability of default across loans. Baseline −5.52, a median PD of about 0.4%, from the German credit registry.',
+  cbr: '<p>Firm net income lost per euro of expected bailout cost saved. A ratio of 52% means firms lose €0.52 for every €1 saved. Lower values are better.</p><p>Firm net income includes the equity cost banks pass on through loan rates. Bailout cost includes the deadweight cost of public funds.</p><p>When a reform raises both firm net income and bailout cost, the ratio is firm net income gained per euro of added bailout cost, and higher values are better.</p><p>The ratio is negative when firms and taxpayers both gain or both lose. The line below the number says which.</p>',
+  mu_log_p: 'Average log probability of default across loans. Baseline −5.52, a median PD of 0.40%, from the German credit registry.',
   sigma_log_p: 'Dispersion of default risk across loans. Baseline 1.64, fitted to the 1st to 99th percentiles of log PD in the German credit registry.',
   mean_k: 'Average loan size. Baseline 9,728, that is EUR 9.7 million.',
-  mu_log_k_eur: 'Average log loan size. Together with mean credit it sets the dispersion of loan sizes. Baseline 14.77, from the German credit registry.',
-  rho: 'Correlation between a loan’s log PD and its log size. Negative values give riskier borrowers smaller loans. Baseline −0.3.',
-  LGD: 'Share of the loan lost when the borrower defaults. Enters the IRBA risk‑weight formula. Baseline 45%.',
+  LGD: 'Share of the loan lost when the borrower defaults. Enters the IRBA risk‑weight formula and sets what a bank recovers from a defaulted loan. Baseline 43%.',
   M: 'Loan maturity in the IRBA risk‑weight formula. Baseline 5 years.',
   Omega: 'Minimum ratio of bank equity to risk‑weighted assets. Baseline 8%, the current minimum.',
   S_IG: 'Share of investment‑grade borrowers, who receive 65% under the Fed proposal. Baseline 57% (Vanhaverbeke, Balsmeier and Doherr, 2022).',
   zu: 'How strongly banks cut credit when a loan’s risk weight rises. For example, −0.35 means a 10 percentage point higher risk weight lowers the supply of corporate credit by 3.5%. Baseline −0.349, estimated from the 2020 SME Supporting Factor reform in Germany. Estimates for France range from −0.23 to −0.45 (Fraisse, Lé and Thesmar, 2020).',
   eku: 'Percent change in credit supply when the borrower’s PD rises by 1%, at a given risk weight. Baseline −0.089, estimated from differences in PD estimates across banks lending to the same firm.',
-  eps_p_k: 'Percent change in the borrower’s PD when credit rises by 1%. Baseline 1.38, from the estimate that 10% more credit raises the PD by 0.19 percentage points (German bank levy, 2011), divided by the mean PD of 1.38% in the data.',
+  eps_p_k: 'Percent change in the borrower’s PD when credit rises by 1%, one value for all loans. The value 1.38 is the estimate that 10% more credit raises the PD by 0.19 percentage points (German bank levy, 2011), divided by the mean PD of 1.38% in the data.',
+  rhet: 'Percent change in the borrower’s PD when credit rises by 1%, by rating group. Baseline: 10% more credit changes the PD by +0.19, +0.11 and +0.23 percentage points in the three groups from AAA to BB−, and by −0.24 percentage points below BB− (German bank levy, 2011). The three estimates from AAA to BB− are divided by the mean PD of all loans, the estimate below BB− by the mean PD of that group.',
   het: 'Separate elasticities for the four rating groups AAA to AA−, A+ to A−, BBB+ to BB−, and below BB−.',
   kappa_T: 'Social cost of each euro of bailout beyond the euro itself. With 0.30, a €10 billion bailout costs society €13 billion. €10 billion pass from taxpayers to the bank’s depositors, and €3 billion are lost. The loss comes from the taxes that raise the money, which discourage work and investment, and from the cost of resolving the failed bank. Baseline 0.30.',
-  F_z_star: 'Probability that a macroeconomic shock triggers a bailout. Baseline 5%.',
-  r: 'Loan interest rate, which sets the bank’s value in a bailout. Baseline 4.68% (Corbae and D’Erasmo, 2021).',
+  F_z_star: 'Share of banks that fail within a year and are bailed out. Baseline 0.66%, the euro‑area value in Mendicino et al. (2020).',
+  r: 'Loan interest rate. It sets the value of a bank’s loan portfolio, which decides whether the bank fails and what its bailout costs. Baseline 4.68% (Corbae and D’Erasmo, 2021).',
   post_liquid: 'Share of loan value lost when a failed bank’s loan portfolio is liquidated. Baseline 19.65% (Corbae and D’Erasmo, 2021).'
 };
 const qBtn = key => { const b = document.createElement('button'); b.type = 'button'; b.className = 'q'; b.dataset.help = key; b.textContent = 'i'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', 'Explain'); return b; };
@@ -1403,8 +1579,10 @@ function stateURL() {
   if (state.method === 'fo') q.set('calc', 'approx');
   if (state.method === 'lr' && state.N !== 10) q.set('N', state.N);
   if (state.het) q.set('groups', '1');
-  Object.keys(ctls).forEach(k => { if (k === 'eps_p_k') return; if (state.inp[k] !== DEF[k]) q.set(k, state.inp[k]); });
+  if (!state.epsHet) q.set('risk', 'uniform');
+  Object.keys(ctls).forEach(k => { if (EPS_KEYS.includes(k)) return; if (state.inp[k] !== DEF[k]) q.set(k, state.inp[k]); });
   if (!state.epsAuto) q.set('eps_p_k', state.inp.eps_p_k);
+  if (!state.epsGAuto) ['g0', 'g1', 'g2', 'g3'].forEach(k => q.set(k, state.inp[k]));
   return location.pathname + '?' + q.toString();
 }
 function applyURL() {
@@ -1413,7 +1591,9 @@ function applyURL() {
   if (q.get('calc') === 'approx') { state.method = 'fo'; document.querySelectorAll('[data-m]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.m === 'fo'))); }
   const N = +q.get('N'); if (q.has('N') && Number.isInteger(N) && N % 2 === 0 && N >= 2 && N <= 400) setN(N);
   if (q.get('groups') === '1') { state.het = true; syncHet(); }
-  Object.keys(ctls).forEach(k => { if (!q.has(k)) return; const v = +q.get(k); if (!Number.isFinite(v)) return; state.inp[k] = v; ctls[k].set(v); if (k === 'eps_p_k') state.epsAuto = false; });
+  if (q.get('risk') === 'uniform') { state.epsHet = false; syncHet(); }
+  if (['g0', 'g1', 'g2', 'g3'].every(k => q.has(k) && Number.isFinite(+q.get(k)))) state.epsGAuto = false;   // the four group values travel together
+  Object.keys(ctls).forEach(k => { if (!q.has(k)) return; if (/^g[0-3]$/.test(k) && state.epsGAuto) return; const v = +q.get(k); if (!Number.isFinite(v)) return; state.inp[k] = v; ctls[k].set(v); if (k === 'eps_p_k') state.epsAuto = false; });
 }
 $('copylink').addEventListener('click', () => {
   const b = $('copylink'), rel = stateURL(), url = location.origin + rel;
@@ -1421,15 +1601,17 @@ $('copylink').addEventListener('click', () => {
   const done = ok => { b.textContent = ok ? 'Copied' : 'Copy from address bar'; setTimeout(() => { b.textContent = 'Copy link'; }, 1800); };
   try { navigator.clipboard.writeText(url).then(() => done(true), () => done(false)); } catch (e) { done(false); }
 });
-function syncHet() { $('uni').hidden = state.het; $('het').hidden = !state.het;
-  document.querySelectorAll('[data-h]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.h === '1') === state.het))); }
+function syncHet() { $('uni').hidden = state.het; $('het').hidden = !state.het; $('runi').hidden = state.epsHet; $('rhet').hidden = !state.epsHet;
+  document.querySelectorAll('[data-h]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.h === '1') === state.het)));
+  document.querySelectorAll('[data-g]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.g === '1') === state.epsHet))); }
 function reset() {
   Object.entries(DEF).forEach(([k, v]) => { state.inp[k] = v; if (v !== null && ctls[k]) ctls[k].set(v); });
-  state.epsAuto = true; state.het = false; syncHet();
+  state.epsAuto = true; state.epsGAuto = true; state.epsHet = true; state.het = false; syncHet();
   setN(10);
   baseKey = JSON.stringify(engineInputs());
 }
 document.querySelectorAll('[data-h]').forEach(b => b.addEventListener('click', () => { state.het = b.dataset.h === '1'; syncHet(); schedule(); }));
+document.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => { state.epsHet = b.dataset.g === '1'; syncHet(); schedule(); }));
 $('reset').addEventListener('click', () => { reset(); try { if (location.search) history.replaceState(null, '', location.pathname); } catch (e) {} setSide(false); $('calsec').hidden = true; document.querySelectorAll('aside details').forEach(d => d.open = false); schedule(); });
 function reveal() { const b = document.body, h = document.documentElement; if (!h.classList.contains('intro')) return; h.classList.remove('intro'); b.classList.add('reveal'); setTimeout(() => b.classList.remove('reveal'), 450); stackTabbar(); if (mainMsg) drawCharts(mainMsg); }
 $('reform').addEventListener('change', e => { state.reform = e.target.value; reveal(); schedule(); });
@@ -1474,20 +1656,21 @@ function normInv(p) { // Acklam start for the control default; the engine refine
 let timer = null, reqId = 0, mainMsg = null, rows = {}, shown = { reform: 'fed', method: 'lr', N: 10 };
 function engineInputs() {
   const I = state.inp;
-  const o = { LGD: I.LGD, M: I.M, Omega: I.Omega, alpha_H: I.alpha_H, S_IG: I.S_IG, kappa_T: I.kappa_T, F_z_star: I.F_z_star, r: I.r, post_liquid: I.post_liquid, mu_log_p: I.mu_log_p, mean_k: I.mean_k, mu_log_k: I.mu_log_k_eur - LN1000, rho: I.rho,
+  const o = { LGD: I.LGD, M: I.M, Omega: I.Omega, alpha_H: I.alpha_H, S_IG: I.S_IG, kappa_T: I.kappa_T, F_z_star: I.F_z_star, r: I.r, post_liquid: I.post_liquid, mu_log_p: I.mu_log_p, mean_k: I.mean_k,
     zeta_k_omega: state.het ? [I.z0, I.z1, I.z2, I.z3] : [I.zu, I.zu, I.zu, I.zu],
-    eps_k_p: state.het ? [I.e0, I.e1, I.e2, I.e3] : I.eku, eps_p_k: state.epsAuto ? null : I.eps_p_k };
+    eps_k_p: state.het ? [I.e0, I.e1, I.e2, I.e3] : I.eku,
+    eps_p_k: state.epsHet ? (state.epsGAuto ? null : [I.g0, I.g1, I.g2, I.g3]) : (state.epsAuto ? EPS_UNIFORM : I.eps_p_k) };   // null: the engine's rating-group values from Table 4
   if (Math.abs(I.sigma_log_p - SIG0) > 5e-4) o.sigma_log_p = I.sigma_log_p;   // else the engine's exact quantile fit
   return o;
 }
 function check(o) {
   for (const [k, c] of Object.entries(ctls)) {
     if (c.nb.disabled || c.nb.closest('[hidden]')) continue;
+    if ((k === 'eps_p_k' && state.epsAuto) || (/^g[0-3]$/.test(k) && state.epsGAuto)) continue;   // values written by the calibration
     const v = +c.nb.value, lo = +c.nb.min, hi = +c.nb.max, lab = c.nb.closest('.ctl').querySelector('label');
     if (!(Number.isFinite(v) && v >= lo && v <= hi)) return `${c.name || c.nb.getAttribute('aria-label') || k} must lie between ${lo} and ${hi}.`;
   }
   if (state.method === 'lr' && !(Number.isInteger(state.N) && state.N % 2 === 0 && state.N >= 2 && state.N <= 400)) return 'Steps N must be an even integer between 2 and 400.';
-  if (!(Math.log(o.mean_k) > o.mu_log_k)) return 'Mean credit must exceed exp(mean of log credit) for a lognormal. Raise mean credit or lower the mean of log credit.';
   return null;
 }
 function schedule() { clearTimeout(timer); reqId++; document.body.classList.add('busy');  timer = setTimeout(send, 120); }
@@ -1505,7 +1688,8 @@ function send() {
 worker.onmessage = e => {
   const m = e.data; if (m.id !== reqId) return;
   if (m.type === 'main') { mainMsg = m; shown = m.req; renderMain(m); document.body.classList.remove('busy'); }   // the selected reform is ready; the Compare rows fill in as they finish
-  else { rows = m.rows; renderTable(); }
+  else { rows = m.rows; renderTable();
+    if (m.fb && mainMsg) { mainMsg.schedules.fb = m.fb; mainMsg.optOK = m.fbOK; if ($('cmpw').value === 'fb') drawCharts(mainMsg); } }   // the optimal schedule arrives with its table row
 };
 
 // ---------- rendering ----------
@@ -1522,13 +1706,13 @@ const KPI_ICONS = {
   welfare: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>'
 };
 
-let F_BASE = 0.05;   // F(z*) from the inputs (script line 1007); bailout change dP from the normal shock (worker pick)
+let F_BASE = 0.0066;   // baseline bailout probability from the inputs; its change dP comes from the failure model (worker pick)
 const cbr = x => { const r = -x.V_E / x.V_H; return Number.isFinite(r) ? (r < 0 ? '−' : '') + (100 * Math.abs(r)).toFixed(0) + '%' : 'n/a'; };   // cost-benefit ratio (MVPF): firm net income lost per euro of fiscal benefit
-const cbrUnit = x => x.V_H >= 0 ? (x.V_E <= 0 ? 'firm income lost / bailout cost saved' : 'firms and taxpayers both gain')
-  : (x.V_E >= 0 ? 'firm income gained / added bailout cost' : 'firms and taxpayers both lose');
+const cbrUnit = x => x.V_H >= 0 ? (x.V_E <= 0 ? 'firm income lost / bailout cost saved' : 'firms and taxpayers both gain')
+  : (x.V_E >= 0 ? 'firm income gained / added bailout cost' : 'firms and taxpayers both lose');
 const L_TOT = 1078;   // total corporate credit, EUR billion (Bundesbank banking statistics, 2026Q3): EUR 1,000 per loan x L_TOT*1e3/mean credit per loan = EUR million
 const eurM = v => (v < 0 ? '−' : '+') + '⁠€' + Math.abs(v).toFixed(1) + 'm';
-const relP = d => Number.isFinite(d) ? `Percent change: ${fmt(100 * d / F_BASE, 2)}% of the ${+(100 * F_BASE).toFixed(1)}% bailout probability` : '';
+const relP = d => Number.isFinite(d) ? `Percent change: ${fmt(100 * d / F_BASE, 2)}% of the ${+(100 * F_BASE).toFixed(2)}% bailout probability` : '';
 const methodText = q => q.method === 'fo' ? 'approximation' : 'full simulation';
 let lastTiles = null;
 function renderMain(m) {
@@ -1553,8 +1737,9 @@ function renderMain(m) {
   if (bad) w.push('Invalid at these inputs: ' + R.reasons.join('; ') + '.');
   $('warn').hidden = !w.length; $('warn').textContent = w.join(' ');
   $('pdstats').textContent = `Implied PD: mean ${(100 * m.meanp).toFixed(2)}%, SD ${(100 * m.sdp).toFixed(2)}%, median ${(100 * m.pmed).toFixed(2)}%`;
-  $('kstats').textContent = `Model credit per loan, EUR 1,000: mean ${num(m.kModelMean)}, SD ${num(m.kModelSd)}. SD of log credit ${m.sigma_log_k.toFixed(3)}`;
-  if (state.epsAuto) ctls.eps_p_k.set(m.eps_p_k);
+  $('kstats').textContent = `Model credit per loan, EUR 1,000: mean ${num(m.kModelMean)}, SD ${num(m.kModelSd)}`;
+  if (state.epsAuto) ctls.eps_p_k.set(m.eps_uniform);
+  if (state.epsGAuto) m.eps_groups.forEach((v, i) => { state.inp['g' + i] = v; ctls['g' + i].set(v); });   // the rating-group values of the calibration, shown until edited
   document.querySelectorAll('.fz').forEach(e => e.textContent = +(100 * m.Fz).toFixed(1));
   drawCharts(m); if (!$('calsec').hidden) drawCal(m);
   rows = {}; rows[q.reform] = R; renderTable();
@@ -1593,10 +1778,13 @@ function drawCharts(m) {
   const same = '|' + m.req.method + '|' + P.length + '|' + P[0], ckey = sel + same;
   const from = id => { const h = $(id), p = h._key; h._key = ckey;
     return p && p !== ckey && p.endsWith(same) && h._cur && !h.closest('[role=tabpanel]').hidden ? h._cur : null; };
-  const cw = $('cmpw').value, wser = [{ name: 'IRBA (current)', color: 'var(--base)', y: I.map(i => m.schedules.irba[i]), dash: '6 3' },
-                                      { name: NAMES[sel], color: 'var(--accent)', y: I.map(i => m.schedules[sel][i]) }];
-  if (cw && cw !== sel) wser.push({ name: NAMES[cw], color: 'var(--s2)', y: I.map(i => m.schedules[cw][i]), dash: '4 3', w: 1.4, nolegend: true });   // optional comparison schedule, thin and dashed; its legend entry is the menu
-  $('cmpwith').querySelector('.cmpkey').replaceChildren(...(cw && cw !== sel ? [key(wser[2], 22)] : []));
+  const noOpt = r => r === 'fb' && m.optOK === false;   // the search found no optimal schedule at these inputs: no curve under that name
+  const cw = $('cmpw').value, wser = [{ name: 'IRBA (current)', color: 'var(--base)', y: I.map(i => m.schedules.irba[i]), dash: '6 3' }];
+  if (!noOpt(sel)) wser.push({ name: NAMES[sel], color: 'var(--accent)', y: I.map(i => m.schedules[sel][i]) });
+  const cwOn = cw && cw !== sel && m.schedules[cw] && !noOpt(cw);   // the optimal schedule is drawn once it has been computed
+  const cser = cwOn ? { name: NAMES[cw], color: 'var(--s2)', y: I.map(i => m.schedules[cw][i]), dash: '4 3', w: 1.4, nolegend: true } : null;   // optional comparison schedule, thin and dashed; its legend entry is the menu
+  if (cser) wser.push(cser);
+  $('cmpwith').querySelector('.cmpkey').replaceChildren(...(cser ? [key(cser, 22)] : []));
   lineChart($('ch_w'), P, wser,
     { scale: 100, suffix: '%', tfmt: v => (100 * v).toFixed(1) + '%', cuts: true, x: PX, ytitle: 'Risk weight ω', anim: from('ch_w'), legendExtra: $('cmpwith') });
   sizeCmp();
@@ -1620,7 +1808,7 @@ function drawCal(m) {
     { tfmt: v => '€' + v.toFixed(1) + 'm', x: PX, ytitle: 'Credit per loan (€ million)' });
   lineChart($('ch_ig'), P, [{ name: 'Investment-grade share', color: 'var(--ink)', y: I.map(i => m.share[i]) }],
     { scale: 100, suffix: '%', tfmt: v => (100 * v).toFixed(1) + '%', cuts: true, x: PX, ytitle: 'Share of borrowers (%)', noHeadroom: true });   // a share stays below 100%
-  lineChart($('ch_xi'), P, [{ name: 'IRBA (current)', color: 'var(--base)', dash: '6 3', y: I.map(i => m.schedules.irba[i]) }, { name: 'Marginal welfare externality b(p)', color: 'var(--ink)', y: I.map(i => m.schedules.fb[i]) }],
+  lineChart($('ch_xi'), P, [{ name: 'IRBA (current)', color: 'var(--base)', dash: '6 3', y: I.map(i => m.schedules.irba[i]) }, { name: 'Marginal welfare externality b(p)', color: 'var(--ink)', y: I.map(i => m.b[i]) }],
     { scale: 100, suffix: '%', tfmt: v => (100 * v).toFixed(1) + '%', cuts: true, x: PX, ytitle: 'Risk weight equivalent (%)' });
 }
 function barChart(host, cats, series) {
