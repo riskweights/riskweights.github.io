@@ -719,6 +719,7 @@ img { max-width: 100% }
         <div class="ctl" data-key="mu_log_p" data-min="-6" data-max="-3.5" data-step="0.001"><label>Mean of log PD <span class="sym">μ<sub>p</sub></span></label></div>
         <div class="ctl" data-key="sigma_log_p" data-min="1.2" data-max="2.5" data-step="0.001"><label>SD of log PD <span class="sym">σ<sub>p</sub></span></label></div>
         <div class="implied" id="pdstats"></div>
+        <div class="ctl" data-key="rho_V" data-min="0.10" data-max="0.25" data-step="0.001"><label>Default correlation within a bank <span class="sym">ρ</span></label></div>
       </div>
       <div class="grp"><h3>Corporate credit</h3>
         <div class="ctl" data-key="mean_k" data-min="5000" data-max="20000" data-step="1"><label>Mean credit, EUR 1,000</label></div>
@@ -871,9 +872,10 @@ img { max-width: 100% }
       <p><b>Fed proposal.</b> Risk weight 65% for investment‑grade corporate loans and 100% for all others, as in the Basel III Endgame proposals of 2023 and March 2026.</p>
       <p><b>Best simple schedules.</b> The flat, two‑rating, linear and isoelastic schedules with the highest welfare at the baseline calibration. Two ratings weights each borrower by its investment‑grade share. Under changed assumptions they keep these parameters.</p>
       <p><b>Optimal schedule.</b> The risk weights that maximize welfare at the capital requirement <i>Ω</i>. The weight of a loan balances the marginal welfare externality of its credit, <i>b</i>(<i>p</i>), with the social value of bank equity. Both are evaluated at the optimum. Figure A4 shows <i>b</i>(<i>p</i>) at the current weights.</p>
-      <p><b>Cost-benefit ratio.</b> The numerator is the firm net income lost, including the equity cost banks pass on through loan rates. The denominator is the expected bailout cost saved, including the deadweight cost of public funds. The ratio builds on the marginal value of public funds of Hendren and Sprung‑Keyser (2020) and Hahn, Hendren, Metcalfe and Sprung‑Keyser (2026, Section V). A small reform starting from the optimal schedule has a ratio of 100%.</p>
+      <p><b>Bank failure.</b> Banks are exposed to two sources of risk. First, loan defaults follow the Vasicek (2002) model, in which borrowers of a given bank are exposed to a common risk factor, with the correlation parameter <i>ρ</i> governing the dependence of defaults across borrowers. Second, following Clerc et al. (2015) and Elenev, Landvoigt, and Van Nieuwerburgh (2021), banks face an additional shock to the value of their loan portfolios. A bank fails if the value of its assets after both shocks falls below its outstanding deposits. We calibrate the volatility of the second shock such that the fraction of failing banks matches the baseline bailout probability <i>F</i>.</p>
+      <p><b>Cost-benefit ratio.</b> The numerator is the firm net income lost, including the equity cost banks pass on through loan rates. The denominator is the expected bailout cost saved, including the deadweight cost of public funds. The ratio builds on the marginal value of public funds of Hendren and Sprung‑Keyser (2020) and Hahn, Hendren, Metcalfe and Sprung‑Keyser (2026, Section V).</p>
       <p><b>Numerical checks.</b> A reform is marked invalid when its schedule sets negative risk weights, its step equation fails to converge, the denominator of its step update turns zero or negative, or a result is infinite. All reforms are marked invalid when the failure model has no bank shock that matches the chosen bailout probability or when the inputs imply a negative cost of bank equity. The optimal schedule is marked invalid when its search fails to converge. PD is capped at 100%.</p>
-      <p><b>Baseline calibration.</b> <i>ζ<sup>k,ω</sup></i> = −0.349 (reform-based estimate). Baseline values: bailout probability <i>F</i> = 0.66%, <i>κ<sub>T</sub></i> = 0.3, investment-grade share 57%, loan rate <i>r</i> = 4.68%, fire-sale loss <i>ι</i> = 19.65%, loss given default 43%. Fixed: <i>ζ<sup>k,ω′</sup></i> = 0 (estimated value 0.001), correlation of borrowers within a bank 16.2% (Memmel et al., 2012), firm net income of 0.98 cents per additional euro of credit. A bank fails when the value of its loans, after the defaults of its borrowers and a shock to the whole bank, falls below its deposits. The cost of bank equity is the value at which the capital requirement <i>Ω</i> is optimal under the current IRBA weights. Banks earn zero profits under competition. Figures show <i>p</i> up to 10%; grid runs to 50%.</p>
+      <p><b>Baseline calibration.</b> <i>ζ<sup>k,ω</sup></i> = −0.349 (reform-based estimate). Baseline values: bailout probability <i>F</i> = 0.66%, <i>κ<sub>T</sub></i> = 0.3, investment-grade share 57%, loan rate <i>r</i> = 4.68%, fire-sale loss <i>ι</i> = 19.65%, loss given default 43%, correlation of borrowers within a bank <i>ρ</i> = 16.2% (Memmel et al., 2012). Fixed: <i>ζ<sup>k,ω′</sup></i> = 0 (estimated value 0.001), firm net income of 0.98 cents per additional euro of credit. The cost of bank equity is the value at which the capital requirement <i>Ω</i> is optimal under the current IRBA weights. Banks earn zero profits under competition. Figures show <i>p</i> up to 10%; grid runs to 50%.</p>
     </div>
   </details>
   <details class="notes" id="cite">
@@ -1485,7 +1487,7 @@ function workerMain() {
 // ---------- state and controls ----------
 const zq = [0.01, 0.25, 0.50, 0.75, 0.99].map(normInv), qlp = [-9.210, -6.725, -5.547, -4.382, -1.609];
 const SIG0 = zq.reduce((s, z, i) => s + z * qlp[i], 0) / zq.reduce((s, z) => s + z * z, 0);
-const DEF = { LGD: 0.43, M: 5, mu_log_p: -5.519, sigma_log_p: SIG0, mean_k: 9728,
+const DEF = { LGD: 0.43, M: 5, mu_log_p: -5.519, sigma_log_p: SIG0, rho_V: 0.162, mean_k: 9728,
               eps_p_k: null, g0: null, g1: null, g2: null, g3: null, Omega: 0.08, alpha_H: 1, S_IG: 0.57, kappa_T: 0.3, F_z_star: 0.0066, r: 0.0468, post_liquid: 0.1965, zu: -0.349, eku: -0.089, z0: T5[0], z1: T5[1], z2: T5[2], z3: T5[3], e0: 0, e1: 0, e2: -0.042, e3: 0 };
 const state = { inp: {}, epsAuto: true, epsGAuto: true, epsHet: true, het: false, reform: 'fed', method: 'lr', N: 10 };   // epsHet: risk response by rating group (baseline); epsAuto, epsGAuto: its values follow the calibration until edited
 const EPS_KEYS = ['eps_p_k', 'g0', 'g1', 'g2', 'g3'];
@@ -1523,9 +1525,10 @@ document.querySelectorAll('.ctl[data-key]').forEach(el => {
 const HELP = {
   calc: '<p><b>Approximation.</b> Linear approximation around the current IRBA schedule. Welfare scales one‑for‑one with the size of the reform.</p><p><b>Full simulation.</b> The reform is applied in <i>N</i> small steps, and at each step every loan adjusts its credit and default risk. Results are extrapolated to infinitely many steps.</p>',
   best: 'Best schedules keep the parameters that maximize welfare at the baseline calibration, also under changed assumptions.',
-  cbr: '<p>Firm net income lost per euro of expected bailout cost saved. A ratio of 52% means firms lose €0.52 for every €1 saved. Lower values are better.</p><p>Firm net income includes the equity cost banks pass on through loan rates. Bailout cost includes the deadweight cost of public funds.</p><p>When a reform raises both firm net income and bailout cost, the ratio is firm net income gained per euro of added bailout cost, and higher values are better.</p><p>The ratio is negative when firms and taxpayers both gain or both lose. The line below the number says which.</p>',
+  cbr: '<p>Firm net income lost per euro of expected bailout cost saved. A ratio of 52% means firms lose €0.52 for every €1 saved. Lower values are better.</p><p>Firm net income includes the equity cost banks pass on through loan rates. Bailout cost includes the deadweight cost of public funds.</p><p>When a reform raises both firm net income and bailout cost, the ratio is firm net income gained per euro of added bailout cost, and higher values are better.</p>',
   mu_log_p: 'Average log probability of default across loans. Baseline −5.52, a median PD of 0.40%, from the German credit registry.',
   sigma_log_p: 'Dispersion of default risk across loans. Baseline 1.64, fitted to the 1st to 99th percentiles of log PD in the German credit registry.',
+  rho_V: 'Correlation between the borrowers of one bank in the Vasicek model of loan defaults. With a higher correlation, more of a bank’s loans default in the same year. Baseline 16.2% (Memmel et al., 2012).',
   mean_k: 'Average loan size. Baseline 9,728, that is EUR 9.7 million.',
   LGD: 'Share of the loan lost when the borrower defaults. Enters the IRBA risk‑weight formula and sets what a bank recovers from a defaulted loan. Baseline 43%.',
   M: 'Loan maturity in the IRBA risk‑weight formula. Baseline 5 years.',
@@ -1656,7 +1659,7 @@ function normInv(p) { // Acklam start for the control default; the engine refine
 let timer = null, reqId = 0, mainMsg = null, rows = {}, shown = { reform: 'fed', method: 'lr', N: 10 };
 function engineInputs() {
   const I = state.inp;
-  const o = { LGD: I.LGD, M: I.M, Omega: I.Omega, alpha_H: I.alpha_H, S_IG: I.S_IG, kappa_T: I.kappa_T, F_z_star: I.F_z_star, r: I.r, post_liquid: I.post_liquid, mu_log_p: I.mu_log_p, mean_k: I.mean_k,
+  const o = { LGD: I.LGD, M: I.M, Omega: I.Omega, alpha_H: I.alpha_H, S_IG: I.S_IG, kappa_T: I.kappa_T, F_z_star: I.F_z_star, r: I.r, post_liquid: I.post_liquid, mu_log_p: I.mu_log_p, rho_V: I.rho_V, mean_k: I.mean_k,
     zeta_k_omega: state.het ? [I.z0, I.z1, I.z2, I.z3] : [I.zu, I.zu, I.zu, I.zu],
     eps_k_p: state.het ? [I.e0, I.e1, I.e2, I.e3] : I.eku,
     eps_p_k: state.epsHet ? (state.epsGAuto ? null : [I.g0, I.g1, I.g2, I.g3]) : (state.epsAuto ? EPS_UNIFORM : I.eps_p_k) };   // null: the engine's rating-group values from Table 4
